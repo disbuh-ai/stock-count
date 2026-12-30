@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>ระบบนับคลังสินค้า</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17231d;--mute:#5c6b63;--line:#d5ddd8;--soft:#f1f5f2;--bg:#fff;--g:#0f6b47;--g2:#e2f2ea;--bad:#a81f2d;--badbg:#fbe4e7;--warn:#7a4b00;--warnbg:#fff1d6;
+--f1:#6b1fc0;--f1b:#dff5f8;--f2:#b3241a;--f2b:#fff3cf;--f3:#1f2fb8;--f3b:#e6e3fb;--rb:#9a3c00;--rbb:#ffe1cc;--off:#c9cfcb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 "IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1{font-size:1.35rem;line-height:1.35;margin:0;font-weight:700}h2{font-size:1.08rem;margin:0 0 .5rem;font-weight:600}p{margin:.3rem 0}
+.top{display:flex;align-items:center;gap:.5rem 1rem;background:var(--g);color:#fff;padding:.55rem 1rem;flex-wrap:wrap}
+.top b{font-weight:600;margin-right:auto}.top button{background:none;border:0;color:#fff;padding:.4rem .5rem;cursor:pointer;border-radius:6px}.top button:hover{background:#ffffff26}
+.top button[aria-current=page]{background:#fff;color:var(--g);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:1rem 1rem 5rem}
+.btn{border:1px solid #9fb1a7;background:#fff;border-radius:8px;padding:.5rem .9rem;cursor:pointer;min-height:44px;font-weight:500}
+.btn:hover{background:var(--soft)}.btn.p{background:var(--g);border-color:var(--g);color:#fff}.btn.p:hover{background:#0b5538}.btn.d{color:var(--bad);border-color:#d9a3aa}
+.btn:disabled{opacity:.5;cursor:default}.btn.s{min-height:36px;padding:.2rem .65rem;font-size:.92rem}
+:focus-visible{outline:3px solid #e0a100;outline-offset:1px}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.end{justify-content:flex-end}
+.mute{color:var(--mute)}.sm{font-size:.9rem}.num{font-variant-numeric:tabular-nums;text-align:right}.bad{color:var(--bad)}
+label.f{display:block;margin:.7rem 0}label.f>span{display:block;font-weight:500;margin-bottom:.2rem}
+input[type=text],input[type=password],input[type=search],input[type=date],input[type=datetime-local],input[type=number],select,textarea{border:1px solid #9fb1a7;border-radius:8px;padding:.5rem .65rem;width:100%;background:#fff;min-height:44px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--g);flex:none;margin:0}
+label.c{display:flex;gap:.55rem;align-items:center;padding:.35rem 0;cursor:pointer}
+.login{max-width:380px;margin:9vh auto 0;padding:0 1rem}.login h1{font-size:1.7rem;color:var(--g)}
+.wl{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:-.3rem 0 .8rem}.wl button{display:flex;flex-direction:column;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:.5rem .7rem;min-height:44px;cursor:pointer}.wl button:last-child{border:0}.wl button:hover{background:var(--g2)}
+.who1{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:var(--g2);border-radius:8px;padding:.55rem .7rem}
+.gr,.gr td,.gr td.off,.cd.gr{background:#b9c0bc!important;color:#36413b!important}.gr .mute,.gr td.q input{color:#36413b}.cd.gr{padding-left:.5rem}select.st{width:auto;min-height:36px;padding:.2rem .4rem;font-size:.92rem}
+.bulk{position:sticky;top:0;z-index:4;background:#fff;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;min-height:48px;padding:.3rem 0}
+.note{padding:.65rem .85rem;border-radius:8px;background:var(--warnbg);color:var(--warn);margin:.7rem 0}.note.r{background:var(--badbg);color:var(--bad)}.note.g{background:var(--g2);color:#0b4a31}
+.lists{border-top:1px solid var(--line);margin-top:1rem}
+.li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) auto;gap:.5rem 1.2rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--line)}
+.li strong{font-size:1.08rem;font-weight:600;overflow-wrap:anywhere}
+.bar{height:8px;background:#dde5e0;border-radius:4px;overflow:hidden;margin:.25rem 0}.bar i{display:block;height:100%;background:var(--g)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:.7rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th{background:var(--soft);text-align:left;font-weight:600;white-space:nowrap}
+th,td{padding:.38rem .55rem;border-bottom:1px solid var(--line);vertical-align:middle}tbody tr:last-child td{border-bottom:0}
+td.nm{min-width:220px;overflow-wrap:anywhere}td.nm button{background:none;border:0;text-align:left;padding:.2rem 0;cursor:pointer;font-weight:500}td.nm button:hover{text-decoration:underline}
+.stick{max-height:70vh;overflow:auto}.stick thead th{position:sticky;top:0;z-index:2}
+.h1{background:var(--f1b);color:var(--f1)}.h2{background:var(--f2b);color:var(--f2)}.h3{background:var(--f3b);color:var(--f3)}.hr{background:var(--rbb);color:var(--rb)}
+th.h1,th.h2,th.h3,th.hr{text-align:center}
+td.q{padding:2px;width:92px}td.q input{min-height:38px;padding:.2rem .4rem;text-align:right;font-weight:600;border-color:transparent;font-variant-numeric:tabular-nums;background:transparent}td.q input:hover{border-color:#9fb1a7}td.q input:focus{background:#fff;border-color:var(--ink)}
+td.off{background:var(--off)!important}td.q.h1 input{color:var(--f1)}td.q.h2 input{color:var(--f2)}td.q.h3 input{color:var(--f3)}td.q.hr input{color:var(--rb)}
+.df{font-weight:700}.df.no{background:var(--badbg);color:var(--bad)}.df.part{color:var(--mute);font-weight:500}
+.bar2{position:sticky;top:0;z-index:5;background:#fff;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid #9fb1a7;border-radius:8px;overflow:hidden;max-width:100%}.seg button{border:0;border-right:1px solid #c5d0ca;background:#fff;padding:.4rem .75rem;min-height:42px;cursor:pointer;white-space:nowrap}.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg.fl button.h1[aria-pressed=true]{background:var(--f1);color:#fff}.seg.fl button.h2[aria-pressed=true]{background:var(--f2);color:#fff}.seg.fl button.h3[aria-pressed=true]{background:var(--f3);color:#fff}.seg.fl button.hr[aria-pressed=true]{background:var(--rb);color:#fff}
+.cards{margin-top:.4rem}.cd{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:.7rem .1rem;cursor:pointer}
+.cd .t{font-weight:600;overflow-wrap:anywhere}.cd .v{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.35rem;align-items:center}
+.pl{padding:.1rem .5rem;border-radius:6px;font-variant-numeric:tabular-nums;font-size:.92rem;font-weight:600}.pl.e{font-weight:400;opacity:.75}
+.tg{border:1px solid #9fb1a7;border-radius:6px;background:#fff;color:var(--mute);min-width:38px;min-height:36px;cursor:pointer}.tg[aria-pressed=true]{border-color:currentColor;font-weight:700}.tg.h1{background:var(--f1b);color:var(--f1)}.tg.h2{background:var(--f2b);color:var(--f2)}.tg.h3{background:var(--f3b);color:var(--f3)}.tg.hr{background:var(--rbb);color:var(--rb)}
+.ov{position:fixed;inset:0;background:#0b1a1373;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem}
+#dlg .ov{z-index:60}
+.dl{background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:1.1rem 1.2rem}.dl.w{max-width:940px}.dl .row.end{margin-top:1rem}
+.pn{max-width:560px}.pf{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:.6rem;padding:.3rem .6rem;border-radius:8px;margin:.35rem 0}
+.pf label{font-weight:600}.pf input{font-size:1.35rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;min-height:50px}.pf.act{outline:3px solid currentColor;outline-offset:-1px}
+.pf.na{background:#e6eae7;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.5rem 0}.sum div span{display:block;font-size:.88rem;color:var(--mute)}.sum div b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+#fw{position:relative}#say{position:absolute;z-index:0;opacity:.01;pointer-events:none;border:0;padding:0;min-height:0;font-size:16px}#say[hidden]{display:none}#fr{position:relative;z-index:1}
+.pn1{font-weight:600}#panel .dl{padding-bottom:0}.psv{position:sticky;bottom:0;background:#fff;padding:.5rem 0;z-index:3}.psv .btn{width:100%}
+.vb{scroll-margin:12px 0 80px}
+.vb{background:#fff;border:1px solid #9fb1a7;border-radius:8px;min-height:50px;padding:.3rem .7rem;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;min-width:0;overflow-wrap:anywhere}.vb b{font-size:1.35rem;font-variant-numeric:tabular-nums}.vb i{width:2px;height:1.5rem;background:currentColor;margin-left:3px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.vb i{animation:none}}
+.pf:has(.vx){grid-template-columns:92px minmax(0,1fr) 44px}.vx{border:0;background:none;min-height:44px;cursor:pointer;color:inherit;font-size:1.1rem}
+.heard{min-height:1.6em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:1.2rem;background:var(--ink);color:#fff;padding:.65rem 1.1rem;border-radius:8px;z-index:90;width:max-content;max-width:92vw;pointer-events:none}
+.busy{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:#ffffff99;font-weight:600}
+.drop{border:2px dashed #9fb1a7;border-radius:10px;padding:1.3rem 1rem;text-align:center;background:var(--soft)}
+.steps{display:flex;gap:.4rem 1.4rem;flex-wrap:wrap;margin:.6rem 0 1rem;padding:0;list-style:none;color:var(--mute)}.steps li[aria-current]{color:var(--g);font-weight:700}
+.empty{padding:2.2rem 0;color:var(--mute)}
+details summary{cursor:pointer;padding:.4rem 0;font-weight:500}
+#print{display:none}
+@media(max-width:760px){.li{grid-template-columns:1fr}.dl{padding:1rem}.ov.b{align-items:flex-end;padding:0}.ov.b .dl{border-radius:14px 14px 0 0;max-width:none;max-height:96vh}.seg.scr{overflow-x:auto}.top b{width:100%}.top button{padding:.4rem .35rem}.bar2{position:static}.acts{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:.3rem}.acts .btn{flex:none}.toast{bottom:auto;top:.8rem}}
+.pf input::placeholder{font-size:.95rem;font-weight:400}
+@media print{@page{size:A4;margin:10mm}body>*:not(#print){display:none!important}#print{display:block;font-size:11pt;line-height:1.35}#print table{font-size:10pt;width:99%}#print th,#print td{border:1px solid #444;padding:3px 5px}#print thead{display:table-header-group}#print tr{break-inside:avoid}#print tr.g td,#print .g{background:#c4c4c4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print h1{font-size:14pt;text-align:center}}
+.hasdock main{padding-bottom:300px}.hasdock .cur{scroll-margin:10px 0 270px}#dock:empty{display:none}
+.dk{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:2px solid var(--g);box-shadow:0 -4px 16px #0b1a1326;padding:.5rem .8rem calc(.6rem + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.dk p{margin:.25rem 0}.dkf{display:flex;align-items:center;gap:.5rem}.dkf .seg{flex:1}.dkf .seg button{flex:1;padding:.4rem .3rem}
+.dkc{display:flex;gap:.6rem;align-items:center;margin-top:.4rem}.dkn{flex:1;min-width:0;text-align:left;background:none;border:0;padding:.1rem 0;cursor:pointer;overflow-wrap:anywhere;line-height:1.35}.dkn span{display:block}
+.dkc label{flex:none;width:118px;border-radius:8px;padding:.15rem .4rem .35rem;font-weight:600}.dkc input{text-align:right;font-weight:700;font-size:1.2rem;padding:.2rem .5rem}
+.dkl{font-size:1.1rem;font-weight:600}.dk .ok{color:#0b4a31}.dk .ask{color:var(--warn);font-weight:500}
+.dko{display:flex;flex-direction:column;gap:.3rem;max-height:32vh;overflow:auto;margin-bottom:.3rem}.dko button{text-align:left;border:1px solid #9fb1a7;border-radius:8px;background:var(--soft);padding:.45rem .7rem;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+#mic{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:68px;border:0;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:1.15rem;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin-top:.3rem}
+#mic.wait{background:var(--warn)}#mic.on{background:var(--bad)}#mic *{pointer-events:none}
+.cd.cur,tr.cur td.num:first-child,tr.cur td.nm{box-shadow:inset 5px 0 0 #e0a100;background:#fff7dd!important;color:var(--ink)!important}.cd.cur{padding-left:.8rem}tr.cur td.nm{box-shadow:none}
+@media print{.hasdock main{padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="dlg"></div><div id="dock"></div><div id="panel"></div><div id="msg" aria-live="polite"></div><div id="print"></div>
+<script>
+'use strict';
+/* ================= พื้นฐาน ================= */
+const $=(s,e)=>(e||document).querySelector(s),$$=(s,e)=>[...(e||document).querySelectorAll(s)];
+const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n===''||n==null?'':Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const sgn=n=>n===''||n==null?'':(n>0?'+':'')+fmt(n);
+const FL=[['f1','ชั้น 1','h1','1'],['f2','ชั้น 2','h2','2'],['f3','ชั้น 3','h3','3'],['robot','Robot','hr','R']];
+const FN={f1:'ชั้น 1',f2:'ชั้น 2',f3:'ชั้น 3',robot:'Robot',hos:'ยอด HOS',prev:'ผลต่างครั้งก่อน',note:'หมายเหตุ'};
+const PRE=window.__demo?'demo_':'';
+const store={get(k){try{return JSON.parse(sessionStorage.getItem(PRE+k))}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(PRE+k):sessionStorage.setItem(PRE+k,JSON.stringify(v))}catch(e){}}};
+let S=store.get('sess')||(window.__demo&&__demo.sess)||{},V={page:'home'},HOME=null;
+const wide=()=>matchMedia('(min-width:900px)').matches;
+
+/* หลังบ้าน: ใน Apps Script ใช้ google.script.run, บน GitHub Pages ส่งไปที่ /exec ด้วย fetch */
+const GAS=!!(window.google&&google.script);
+const execId=u=>{const m=String(u||'').trim().match(/^(?:https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^/]+\/)?(?:macros\/)?s\/)?(AKfy[\w-]{20,})(?:\/exec\/?)?(?:[?#].*)?$/);return m?m[1]:''};
+const API={get id(){try{return localStorage.getItem('exec_id')||''}catch(e){return API.mem||''}},set id(v){API.mem=v;try{localStorage.setItem('exec_id',v)}catch(e){}}};
+const netErrOf=t=>{const x=new Error(t);x.code='NET';return x};
+function rpc(action,data){
+  if(GAS)return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{try{ok(unwrap(r))}catch(e){no(e)}}).withFailureHandler(()=>no(netErrOf('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'))).api(S.token||'',action,data||{}));
+  return post(API.id,action,data)}
+async function post(id,action,data){let t;
+  try{const r=await fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:S.token||'',action,data:data||{}}),credentials:'omit',redirect:'follow'});t=await r.text()}
+  catch(e){throw netErrOf(navigator.onLine===false?'ไม่มีอินเทอร์เน็ต ลองใหม่เมื่อเชื่อมต่อได้':'เชื่อมต่อหลังบ้านไม่ได้ ตรวจว่า Deploy ตั้ง Who has access เป็น Anyone แล้ว')}
+  let r;try{r=JSON.parse(t)}catch(e){throw netErrOf('หลังบ้านไม่ตอบตามที่ควร ตรวจว่าวาง Code.gs ชุดใหม่และ Deploy เป็น New version แล้ว')}
+  return unwrap(r)}
+function unwrap(r){if(r&&r.ok)return r.data;const e=new Error(r?r.err:'ไม่ได้รับคำตอบจากระบบ');e.code=r&&r.code;throw e}
+async function call(action,data,label){
+  busy(label||'กำลังโหลด…');
+  try{return await rpc(action,data)}
+  catch(e){if(e.code==='LOGIN'){logout(e.message)}else if(e.code==='MUST_CHANGE'){V={page:'pw'};draw()}else alertBox(e.message);throw Object.assign(e,{shown:true})}
+  finally{busy()}
+}
+function busy(t){let b=$('.busy');if(!t){b&&b.remove();return}if(!b){b=document.createElement('div');b.className='busy';document.body.append(b)}b.textContent=t}
+let tt;function toast(t){clearTimeout(tt);$('#msg').innerHTML='<div class="toast">'+h(t)+'</div>';tt=setTimeout(()=>$('#msg').innerHTML='',3200)}
+/* กล่องโต้ตอบในหน้าเว็บ ไม่ใช้ alert/confirm ของเบราว์เซอร์ */
+let dlgDone=null;
+function dialog(html,opt){opt=opt||{};if(dlgDone){const x=dlgDone;dlgDone=null;x(null)}return new Promise(res=>{dlgDone=res;$('#dlg').innerHTML='<div class="ov"><form class="dl '+(opt.wide?'w':'')+'" role="dialog" aria-modal="true">'+html+'</form></div>';
+  const f=$('#dlg form');f.addEventListener('submit',e=>{e.preventDefault();const v=opt.read?opt.read(f):true;if(v===undefined)return;closeDlg(v)});
+  (f.querySelector('[autofocus],input:not([type=checkbox]),.btn.p')||f).focus()})}
+function closeDlg(v){const d=dlgDone;dlgDone=null;$('#dlg').innerHTML='';d&&d(v)}
+const foot=(ok,cancel,danger)=>'<div class="row end">'+(cancel===false?'':'<button type="button" class="btn" data-a="dlgCancel">'+(cancel||'ยกเลิก')+'</button>')+'<button class="btn '+(danger?'d':'p')+'">'+ok+'</button></div>';
+const alertBox=t=>dialog('<p>'+h(t)+'</p>'+foot('ตกลง',false));
+const confirmBox=(title,body,ok,danger)=>dialog('<h2>'+h(title)+'</h2><div>'+body+'</div>'+foot(ok,'ยกเลิก',danger));
+
+const logout=m=>{store.set('sess',null);S={};P={};PANEL=null;$('#panel').innerHTML='';V={page:'login',err:m||''};draw()};
+
+/* ================= อ่านไฟล์ ================= */
+const LIB={xlsx:'https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js',pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',worker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'};
+const loaded={};
+function lib(k){return loaded[k]=loaded[k]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB[k];s.onload=ok;s.onerror=()=>{delete loaded[k];no(new Error('โหลดตัวอ่านไฟล์ไม่ได้ เครือข่ายอาจปิดกั้น cdn.jsdelivr.net ใช้แท็บ “วางตาราง” แทนได้'))};document.head.append(s)})}
+const strip=s=>String(s==null?'':s).normalize('NFC').toLowerCase().replace(/\u0e4d\u0e32/g,'\u0e33').replace(/[\u0e47-\u0e4e\uf700-\uf71f\s\u200b]/g,'');
+const RESTRE=/(ไมใช|ตัดออก|เลิกนำ|เลิกใช).*$/;
+const isRest=n=>RESTRE.test(strip(n));
+/* ค้นด้วยเลขลำดับ ชื่อ หรือที่อยู่ เลขลำดับที่ตรงพอดีขึ้นก่อน */
+function find(a,q){q=strip(q);if(!q)return a;const no=/^\d+$/.test(q)?+q:-1;return a.filter(i=>i.seq===no).concat(a.filter(i=>i.seq!==no&&(strip(i.name).includes(q)||strip(i.loc).includes(q))))}
+const listFind=l=>find([...l.items].sort((a,b)=>a.seq-b.seq),V.q||'');
+const baseKey=n=>strip(n).replace(RESTRE,'');
+/* PDF จาก HOSxP ทำวรรณยุกต์หาย ซ่อมคำที่รู้จัก */
+const fixThai=s=>s.replace(/\u0e4d\u0e32/g,'\u0e33').replace(/[\uf700-\uf71f]/g,'').replace(/ไมใช(?!้)/g,'ไม่ใช้').replace(/เลิกนำเขา/g,'เลิกนำเข้า').trim();
+function toNum(v){if(v===''||v==null)return'';if(typeof v==='number')return isFinite(v)?v:NaN;const s=String(v).replace(/[,\s]/g,'');if(s===''||s==='-')return'';return/^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN}
+const COLS=[['seq','ลำดับ'],['name','ชื่อยา'],['unit','หน่วย'],['loc','ที่อยู่ยา'],['hos','ยอดคงคลัง'],['f1','ชั้น 1'],['f2','ชั้น 2'],['f3','ชั้น 3'],['robot','Robot'],['prev','ผลต่างครั้งก่อน']];
+function guessCols(g){
+  for(let i=0;i<Math.min(12,g.length);i++){
+    const c=(g[i]||[]).map(x=>String(x==null?'':x).replace(/\s+/g,'').toLowerCase());
+    const at=re=>c.findIndex(x=>re.test(x));
+    const n=at(/^(ชื่อยา|รายการ|รายการยา|ชื่อสินค้า|ชื่อรายการ)$/);if(n<0)continue;
+    return{start:i+1,header:true,seq:at(/^ลำดับ/),name:n,unit:at(/^หน่วย/),loc:at(/ที่อยู่/),hos:at(/hos|คงคลัง|คงเหลือ/),f1:at(/ชั้น1$/),f2:at(/ชั้น2$/),f3:at(/ชั้น3$/),robot:at(/robot/),prev:at(/เดือนที่แล้ว|เดือนก่อน|ผลต่างครั้งก่อน/)};
+  }
+  return{start:0,header:false,seq:0,name:1,unit:2,loc:3,hos:4,f1:-1,f2:-1,f3:-1,robot:-1,prev:-1}; /* รายงาน HOSxP ไม่มีหัวคอลัมน์ ยอดอยู่คอลัมน์ E */
+}
+function gridRows(g,m){const out=[];for(let i=m.start;i<g.length;i++){const r=g[i]||[],o={};COLS.forEach(([k])=>{const v=m[k]>=0?r[m[k]]:'';o[k]=k==='name'||k==='unit'||k==='loc'?String(v==null?'':v).replace(/\s+/g,' ').trim():toNum(v)});if(!o.name||/^\d+$/.test(o.name))continue;out.push(o)}return numbered(out)}
+function numbered(rows){const seqOk=rows.length&&rows.every((r,i)=>r.seq>0&&(!i||r.seq>rows[i-1].seq));rows.forEach((r,i)=>{r.no=seqOk?r.seq:i+1});return rows}
+async function readXls(f){await lib('xlsx');const wb=XLSX.read(await f.arrayBuffer());const sheets=wb.SheetNames.map(n=>({n,g:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})})).filter(s=>s.g.length);if(!sheets.length)throw new Error('ไฟล์นี้ไม่มีข้อมูล');return{sheets}}
+async function readPdf(f){
+  await lib('pdf');
+  let src=LIB.worker;try{src=URL.createObjectURL(await(await fetch(LIB.worker)).blob())}catch(e){}
+  pdfjsLib.GlobalWorkerOptions.workerSrc=src;
+  const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,rows=[];let at='',pages=0,total=0;
+  for(let p=1;p<=d.numPages;p++){
+    const it=(await(await d.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]}));
+    pages++;const tm=it.find(i=>/^\d\d\/\d\d\/\d{4} \d\d:\d\d/.test(i.s));if(!at&&tm)at=tm.s;
+    const pg=it.map(i=>/Page \d+ of (\d+)/.exec(i.s)).find(Boolean);if(pg)total=+pg[1];
+    const hu=it.find(i=>/^หน/.test(i.s)&&/ย$/.test(i.s)&&i.s.length<8),ux=hu?hu.x:251;
+    it.filter(i=>/^\d+$/.test(i.s)&&i.x<50).sort((a,b)=>b.y-a.y).forEach(a=>{
+      const r=it.filter(i=>i!==a&&Math.abs(i.y-a.y)<2).sort((m,n)=>m.x-n.x);const last=r[r.length-1];if(!last||r.length<3||isNaN(toNum(last.s)))return;
+      r.pop();const o={seq:+a.s,name:'',unit:'',loc:'',hos:toNum(last.s),f1:'',f2:'',f3:'',robot:'',prev:''};
+      r.forEach(i=>{const k=i.x<ux-12?'name':i.x<=ux+12?'unit':'loc';o[k]=(o[k]+' '+i.s).trim()});
+      o.name=fixThai(o.name);if(o.name)rows.push(o)});
+  }
+  if(!rows.length)throw new Error('อ่านตารางจาก PDF นี้ไม่ได้ อาจเป็น PDF ที่สแกนเป็นภาพ ให้ใช้ Excel หรือถ่ายเป็นรูปแทน');
+  const m=/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)/.exec(at);let y=m&&+m[3];if(y>2400)y-=543;
+  return{rows:numbered(rows),at:m?y+'-'+m[2]+'-'+m[1]+'T'+m[4]:'',warn:total&&total>pages?'ไฟล์นี้มี '+pages+' หน้า จากรายงานเต็ม '+total+' หน้า':''};
+}
+function readPaste(t){
+  let g;const L=t.split(/\r?\n/).filter(x=>x.trim());
+  if(L.filter(x=>x.includes('|')).length>L.length/2)g=L.filter(x=>x.includes('|')&&!/^[\s|:\-]+$/.test(x)).map(x=>x.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+  else if(t.includes('\t'))g=L.map(x=>x.split('\t').map(c=>c.trim()));
+  else throw new Error('ไม่พบตาราง ให้คัดลอกมาเป็นตารางจาก Gemini, Excel หรือ Google Sheets');
+  return{sheets:[{n:'ตารางที่วาง',g}]};
+}
+async function readImg(f){
+  const bmp=await createImageBitmap(f),k=Math.min(1,2400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=bmp.width*k;c.height=bmp.height*k;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const r=await rpc('readImage',{mime:'image/jpeg',b64:c.toDataURL('image/jpeg',.88).split(',')[1]});
+  const rows=r.map(x=>{const o={unsure:!!x.unsure};COLS.forEach(([k])=>{o[k]=k==='name'||k==='unit'||k==='loc'?String(x[k]||'').trim():toNum(x[k])});return o}).filter(x=>x.name);
+  if(!rows.length)throw new Error('ไม่พบรายการยาในรูปนี้');
+  return{rows:numbered(rows),warn:'ข้อมูลอ่านจากรูป ต้องเทียบตัวเลขกับต้นฉบับทุกแถว'};
+}
+const GPROMPT='ถอดตารางในรูปนี้ตามจริงทุกแถว ห้ามเดา ห้ามคำนวณ ตอบเป็นตารางเดียว มีหัวคอลัมน์ตามลำดับนี้: ลำดับ | รายการ | หน่วย | ที่อยู่ยา | คงคลัง | ชั้น 1 | ชั้น 2 | ชั้น 3 | Robot  ช่องว่างหรืออ่านไม่ออกให้เว้นว่าง ไม่ต้องใส่มูลค่า และบอกท้ายตารางว่าแถวใดอ่านไม่ชัด';
+
+/* ================= จับคู่ชื่อยา ================= */
+const digits=s=>(s.match(/\d+(\.\d+)?/g)||[]).join('|');
+function dice(a,b){const B={};let n=0;for(let i=0;i<b.length-1;i++){const k=b.substr(i,2);B[k]=(B[k]||0)+1}for(let i=0;i<a.length-1;i++){const k=a.substr(i,2);if(B[k]>0){B[k]--;n++}}return 2*n/(a.length+b.length-2||1)}
+function matchRows(file,rows){
+  const ex={},ba={};rows.forEach(r=>{ex[strip(r.name)]=r;const b=baseKey(r.name);(ba[b]=ba[b]||[]).push(r)});
+  const used=new Set,res=file.map(f=>({f,to:null,how:''}));
+  res.forEach(m=>{const r=ex[strip(m.f.name)];if(r&&!used.has(r)){m.to=r;m.how='exact';used.add(r)}});
+  res.forEach(m=>{if(m.to)return;const c=(ba[baseKey(m.f.name)]||[]).filter(r=>!used.has(r));if(c.length===1){m.to=c[0];m.how='base';used.add(c[0])}});
+  res.forEach(m=>{if(m.to)return;const k=strip(m.f.name);if(k.length<12)return;
+    /* ชื่อที่ถูกตัดท้ายในรูปหรือใบพิมพ์ (วงเล็บไม่ปิด) เท่านั้น จึงเทียบจากต้นชื่อ */
+    const cut=(k.match(/\(/g)||[]).length>(k.match(/\)/g)||[]).length,pre=!cut?[]:rows.filter(r=>!used.has(r)&&strip(r.name).startsWith(k));if(pre.length===1){m.to=pre[0];m.how='guess';used.add(pre[0]);return}
+    let best=null,bs=.86;rows.forEach(r=>{if(used.has(r)||digits(strip(r.name))!==digits(k))return;const s=dice(k,strip(r.name));if(s>bs){bs=s;best=r}});if(best){m.to=best;m.how='guess';used.add(best)}});
+  return res;
+}
+
+/* ================= หน้าจอ ================= */
+function draw(){
+  const p=V.page;
+  if(!S.token&&p!=='login'&&p!=='conn'){V={page:'login',err:''}}
+  const nav=S.token&&V.page!=='pw'?'<header class="top"><b>ระบบนับคลังสินค้า</b><button data-a="go" data-v="home" '+(p==='home'?'aria-current="page"':'')+'>คลังสินค้า</button>'+(S.me.role==='admin'?'<button data-a="go" data-v="users" '+(p==='users'?'aria-current="page"':'')+'>ผู้ใช้</button>':'')+'<button data-a="pwPage">'+h(S.me.name)+'</button><button data-a="logout">ออกจากระบบ</button></header>':'';
+  $('#app').innerHTML=nav+PAGES[V.page]();
+  if(V.page==='round')drawRows();else drawDock();
+  if(V.page==='login'&&!V.name)loadNames();
+}
+/* เลือกชื่อผู้ใช้ในหน้าเข้าสู่ระบบ */
+let NAMES=null,namesBusy=false;
+function whoHtml(){
+  if(V.name)return'<div class="f"><span style="font-weight:500">ชื่อของคุณ</span><input type="hidden" name="name" value="'+h(V.name)+'"><div class="who1"><strong>'+h(V.name)+'</strong><button type="button" class="btn s" data-a="whoClear">เปลี่ยนชื่อ</button></div></div>';
+  return'<label class="f"><span>เลือกชื่อของคุณ</span><input type="search" name="name" id="whoQ" autocomplete="off" placeholder="ค้นชื่อหรือนามสกุล"></label><div class="wl" id="whoL">'+whoList('')+'</div>'}
+function whoList(q){if(!NAMES)return'<p class="mute sm" style="padding:.5rem .7rem">กำลังโหลดรายชื่อ…</p>';q=strip(q);const a=NAMES.filter(n=>!q||strip(n.name).includes(q));
+  return a.map(n=>'<button type="button" data-a="who" data-v="'+h(n.name)+'">'+h(n.name)+'<span class="mute sm">'+h(n.position)+'</span></button>').join('')||'<p class="mute sm" style="padding:.5rem .7rem">ไม่พบชื่อนี้</p>'}
+async function loadNames(){if(namesBusy)return;namesBusy=true;try{NAMES=await rpc('names');if($('#whoL'))$('#whoL').innerHTML=whoList($('#whoQ').value)}catch(e){if($('#whoL'))$('#whoL').innerHTML='<p class="bad sm" style="padding:.5rem .7rem">โหลดรายชื่อไม่ได้ พิมพ์ชื่อจริงในช่องด้านบนแทนได้</p>'}finally{namesBusy=false}}
+const PAGES={
+conn:()=>'<form class="login" data-s="conn"><h1>เชื่อมต่อระบบ</h1><p>วางลิงก์ Web app ที่ลงท้ายด้วย /exec จาก Apps Script ทำครั้งเดียวต่อเครื่อง</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+'<label class="f"><span>ลิงก์ /exec</span><input type="text" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="https://script.google.com/macros/s/…/exec"></label><button class="btn p" style="width:100%">เชื่อมต่อ</button></form>',
+login:()=>'<form class="login" data-s="login"><h1>ระบบนับคลังสินค้า</h1><p class="mute">กลุ่มงานเภสัชกรรม</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+
+  '<div id="who">'+whoHtml()+'</div><label class="f"><span>รหัสผ่าน</span><input type="password" name="pw" autocomplete="current-password" required></label><button class="btn p" style="width:100%">เข้าสู่ระบบ</button><p class="mute sm">ไม่พบชื่อหรือลืมรหัสผ่าน ให้แจ้งผู้ดูแลระบบ</p>'+(GAS?'':'<p><button type="button" class="btn s" data-a="conn">เปลี่ยนลิงก์หลังบ้าน</button></p>')+'</form>',
+pw:()=>'<form class="login" data-s="pw"><h1>ตั้งรหัสผ่านใหม่</h1><p>'+h(S.me.name)+'</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+
+  '<label class="f"><span>รหัสผ่านปัจจุบัน</span><input type="password" name="old" autocomplete="current-password" required></label><label class="f"><span>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</span><input type="password" name="a" minlength="8" autocomplete="new-password" required></label><label class="f"><span>รหัสผ่านใหม่อีกครั้ง</span><input type="password" name="b" minlength="8" autocomplete="new-password" required></label><p class="mute sm">อย่าใช้รหัสเดียวกับ HOSxP หรืออีเมล</p><div class="row"><button class="btn p">บันทึกรหัสผ่าน</button>'+(S.me.mustChange?'':'<button type="button" class="btn" data-a="go" data-v="home">ยกเลิก</button>')+'</div></form>',
+home:()=>{
+  if(!HOME)return'<main></main>';const all=V.tab==='all',L=HOME.lists.filter(l=>all||l.mine);
+  return'<main><div class="row sp"><div class="seg"><button data-a="tab" data-v="mine" aria-pressed="'+!all+'">คลังที่ฉันดูแล</button><button data-a="tab" data-v="all" aria-pressed="'+all+'">ทุกคลัง</button></div><button class="btn p" data-a="newList">สร้างคลังใหม่</button></div>'+
+  (L.length?'<div class="lists">'+L.map(l=>{const r=l.open;return'<div class="li"><div><strong>'+h(l.name)+'</strong><div class="mute sm">'+h([l.type,l.n+' รายการ',all?'ดูแลโดย '+l.owner:''].filter(Boolean).join(' · '))+'</div></div><div class="sm">'+
+    (r?h(r.title)+'<div class="bar" role="img" aria-label="นับครบ '+r.done+' จาก '+r.n+'"><i style="width:'+(r.n?100*r.done/r.n:0)+'%"></i></div>นับครบ '+r.done+'/'+r.n+(r.diffs?' · <span class="bad">ไม่ตรง '+r.diffs+'</span>':''):'<span class="mute">'+(l.last?'ปิดรอบล่าสุด: '+h(l.last.title):'ยังไม่เคยเปิดรอบนับ')+'</span>')+
+    '</div><div class="row">'+(r?'<button class="btn p" data-a="openRound" data-v="'+r.id+'">นับ</button>':l.canEdit&&l.n?'<button class="btn p" data-a="newRound" data-v="'+l.id+'">เปิดรอบนับ</button>':'')+'<button class="btn" data-a="openList" data-v="'+l.id+'">'+(l.canEdit?'จัดการคลัง':'ดูรายการ')+'</button></div></div>'}).join('')+'</div>':
+  '<div class="empty"><p>'+(all?'ยังไม่มีคลังในระบบ':'คุณยังไม่มีคลังที่ดูแล')+'</p><p>กด “สร้างคลังใหม่” แล้วตั้งชื่อ เช่น ยาเม็ด ตัว B จากนั้นนำเข้ารายการยาจากไฟล์ HOSxP</p></div>')+'</main>'},
+list:()=>{const l=V.l,it=listFind(l),open=l.rounds.find(r=>r.status==='open');
+  return'<main><button class="btn s" data-a="go" data-v="home">← คลังสินค้า</button><div class="row sp" style="margin-top:.7rem"><div><h1>'+h(l.name)+'</h1><p class="mute sm">'+h([l.type,l.items.length+' รายการ','ดูแลโดย '+l.owner].filter(Boolean).join(' · '))+'</p></div><div class="row">'+
+  (open?'<button class="btn p" data-a="openRound" data-v="'+open.id+'">ไปนับ: '+h(open.title)+'</button>':l.canEdit&&l.items.length?'<button class="btn p" data-a="newRound" data-v="'+l.id+'">เปิดรอบนับ</button>':'')+(l.canEdit?'<button class="btn" data-a="editList">แก้ชื่อคลัง</button>':'')+'</div></div>'+
+  '<h2 style="margin-top:1.2rem">รายการยา</h2><div class="row sp"><input type="search" data-i="listQ" placeholder="ค้นเลขลำดับ ชื่อยา หรือที่อยู่" value="'+h(V.q||'')+'" style="max-width:320px" aria-label="ค้นรายการยา">'+(l.canEdit?'<div class="row"><button class="btn" data-a="addItems">นำเข้าเพิ่ม</button><button class="btn" data-a="addOne">เพิ่มทีละรายการ</button></div>':'')+'</div>'+
+  '<p class="mute sm">ปุ่ม 1 2 3 R คือจุดที่ยานั้นมีเก็บ (R = ตู้ Robot) จุดที่ปิดไว้จะเป็นช่องสีเทาตอนนับ</p>'+(l.canEdit?'<div id="bulk" class="bulk">'+bulkBar()+'</div>':'')+'<div class="tw stick"><table><thead><tr>'+(l.canEdit?'<th><input type="checkbox" id="selAll" aria-label="เลือกทั้งหมดที่แสดง"></th>':'')+'<th class="num">ลำดับ</th><th>ชื่อยา</th><th>หน่วย</th><th>ที่อยู่ยา</th><th>จุดเก็บ</th><th>สถานะ</th>'+(l.canEdit?'<th></th>':'')+'</tr></thead><tbody id="lrows">'+listRows(l,it)+'</tbody></table></div>'+
+  (l.rounds.length?'<h2 style="margin-top:1.4rem">รอบนับ</h2><div class="tw"><table><thead><tr><th>รอบ</th><th>วันที่นับ</th><th>สถานะ</th><th class="num">นับครบ</th><th class="num">ไม่ตรง</th><th></th></tr></thead><tbody>'+l.rounds.map(r=>'<tr><td>'+h(r.title)+'</td><td>'+h(r.date)+'</td><td>'+(r.status==='open'?'กำลังนับ':'ปิดแล้ว')+'</td><td class="num">'+r.done+'/'+r.n+'</td><td class="num">'+r.diffs+'</td><td><button class="btn s" data-a="openRound" data-v="'+r.id+'">เปิดดู</button></td></tr>').join('')+'</tbody></table></div>':'')+
+  (l.canEdit?'<p style="margin-top:1.4rem"><button class="btn d s" data-a="archive">เลิกใช้คลังนี้</button></p>':'')+'</main>'},
+import:()=>importPage(),
+round:()=>roundPage(),
+users:()=>usersPage()
+};
+/* ใช้ = นับปกติ, พัก = แถบเทาตามลำดับเดิม, ซ่อน = กดพักเอง */
+const ST={'ใช้':'ใช้','พัก':'ไม่ใช้ (แถบเทา)','ซ่อน':'พัก (ซ่อน)'};
+const SEL=()=>V.sel=V.sel||new Set;
+function bulkBar(){const n=SEL().size;return n?'<strong>เลือก '+n+' รายการ</strong><button class="btn s d" data-a="bulk" data-v="ลบ">ลบที่เลือก</button><button class="btn s" data-a="bulk" data-v="พัก">ทำเป็นแถบเทา</button><button class="btn s" data-a="bulk" data-v="ซ่อน">พัก (ซ่อน)</button><button class="btn s" data-a="bulk" data-v="ใช้">เปิดใช้</button><button class="btn s" data-a="selNone">ยกเลิกการเลือก</button>':'<span class="mute sm">ติ๊กหน้ารายการเพื่อลบหรือพักหลายรายการพร้อมกัน ช่องติ๊กบนหัวตารางคือเลือกทั้งหมดที่แสดงอยู่</span>'}
+function selSync(){$('#bulk').innerHTML=bulkBar();const c=$$('#lrows [data-sel]');c.forEach(x=>x.checked=SEL().has(x.dataset.sel));const n=c.filter(x=>x.checked).length,a=$('#selAll');a.checked=!!n&&n===c.length;a.indeterminate=n>0&&n<c.length}
+const listRows=(l,it)=>it.map(i=>'<tr '+(i.status!=='ใช้'?'class="gr"':'')+'>'+(l.canEdit?'<td><input type="checkbox" data-sel="'+i.id+'" '+(SEL().has(i.id)?'checked':'')+' aria-label="เลือก '+h(i.name)+'"></td>':'')+'<td class="num">'+i.seq+'</td><td class="nm">'+(l.canEdit?'<button data-a="editItem" data-v="'+i.id+'">'+h(i.name)+'</button>':h(i.name))+'</td><td>'+h(i.unit)+'</td><td>'+h(i.loc)+'</td><td style="white-space:nowrap">'+FL.map(([k,n,c,z])=>'<button class="tg '+(i.places.includes(z)?c:'')+'" aria-label="'+n+'" aria-pressed="'+i.places.includes(z)+'" data-a="place" data-v="'+i.id+'" data-z="'+z+'" '+(l.canEdit?'':'disabled')+'>'+z+'</button>').join(' ')+'</td><td>'+(l.canEdit?'<select class="st" data-c="status" data-v="'+i.id+'" aria-label="สถานะ '+h(i.name)+'">'+Object.keys(ST).map(k=>'<option value="'+k+'" '+(i.status===k?'selected':'')+'>'+ST[k]+'</option>').join('')+'</select>':h(ST[i.status]))+'</td>'+(l.canEdit?'<td><button class="btn s d" data-a="delItem" data-v="'+i.id+'">ลบ</button></td>':'')+'</tr>').join('')||'<tr><td colspan="8" class="mute">ไม่พบรายการยา</td></tr>';
+
+async function loadHome(){HOME=await call('home');V={page:'home',tab:V.tab||'mine'};draw()}
+async function loadList(id){const l=await call('list',{id});V={page:'list',l};draw()}
+
+/* ================= นำเข้า: แนบ > เลือกช่วง > ยืนยันนำเข้า > ตรวจ > ยืนยันสร้าง ================= */
+let I=null;
+function startImport(o){I=Object.assign({src:'file',all:true,from:'',to:'',takeHos:null,hosAt:'',withLoc:true,reseq:true,blind:false,over:false},o);V={page:'import'};draw()}
+const IT={items:'นำเข้ารายการยา',hos:'นำเข้ายอดคงคลังจาก HOSxP',counts:'นำเข้ายอดนับจากใบนับ'};
+/* นำยอดเข้าคลังที่มีอยู่แล้ว: รับเฉพาะยาในคลัง ตัวอื่นตัดทิ้งตั้งแต่แนบไฟล์ */
+function matched(){if(I.mrows!==I.rows){I.mrows=I.rows;I.mres=matchRows(I.rows,I.target)}return I.mres}
+const picked=()=>I.rows.filter(r=>I.mode!=='items'||I.all||(r.no>=+I.from&&r.no<=+I.to));
+const monthTitle=()=>'รอบนับ '+new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function importPage(){
+  const st=I.staged?2:1;
+  let x='<main><button class="btn s" data-a="impBack">← '+(I.staged?'ย้อนกลับ':'ยกเลิก')+'</button><h1 style="margin-top:.7rem">'+IT[I.mode]+'</h1><p class="mute">'+h(I.where)+'</p><ol class="steps"><li '+(st===1?'aria-current="step"':'')+'>1. '+(I.mode==='items'?'แนบไฟล์และเลือกช่วง':'แนบไฟล์')+'</li><li '+(st===2?'aria-current="step"':'')+'>2. ตรวจ แล้วยืนยัน'+(I.mode==='items'?'สร้างรายการ':'บันทึกยอด')+'</li></ol>';
+  if(I.staged)return x+stagePage()+'</main>';
+  x+='<div class="seg"><button data-a="src" data-v="file" aria-pressed="'+(I.src==='file')+'">แนบไฟล์</button><button data-a="src" data-v="paste" aria-pressed="'+(I.src==='paste')+'">วางตาราง</button></div><div style="margin:.8rem 0">';
+  x+=I.src==='file'?'<div class="drop"><label class="btn p" style="display:inline-block">เลือกไฟล์<input type="file" id="file" hidden accept=".xls,.xlsx,.csv,.pdf,image/jpeg,image/png,image/webp"></label><p class="mute sm">Excel (แนะนำ แม่นที่สุด), PDF หรือรูปถ่าย'+(HOME&&HOME.image?'':' — รูปถ่ายใช้แท็บ “วางตาราง” จนกว่าผู้ดูแลจะเปิดการอ่านรูป')+'</p>'+(I.file?'<p><strong>'+h(I.file)+'</strong></p>':'')+'</div>':
+    '<p>ถ้ามีเป็นรูปถ่าย: เปิด Gemini ของมหาวิทยาลัย แนบรูปพร้อมคำสั่งนี้ แล้วคัดลอกตารางที่ได้มาวาง หรือคัดลอกจาก Excel มาวางตรง ๆ ก็ได้</p><button class="btn s" data-a="copyPrompt">คัดลอกคำสั่งสำหรับ Gemini</button><textarea id="paste" rows="7" style="margin-top:.6rem" aria-label="วางตารางที่นี่" placeholder="วางตารางที่นี่">'+h(I.paste||'')+'</textarea><button class="btn" data-a="readPaste" style="margin-top:.4rem">อ่านตาราง</button>';
+  x+='</div>';
+  if(I.err)x+='<div class="note r" role="alert">'+h(I.err)+'</div>';
+  if(!I.rows)return x+'</main>';
+  const n=I.rows.length,a=I.rows[0],z=I.rows[n-1];
+  if(I.warn)x+='<div class="note">'+h(I.warn)+'</div>';
+  const own=I.mode==='items'?null:matched().filter(m=>m.to),sure=own&&own.filter(m=>m.how!=='guess'),miss=own&&I.target.filter(t=>t.status==='ใช้'&&!own.some(m=>m.to===t));
+  x+=own?(sure.length?'<div class="note g"><strong>พบยาของคลังนี้ '+sure.length+' รายการ</strong>'+(n>own.length?' ยาอื่นในไฟล์อีก '+(n-own.length)+' รายการไม่ใช่ของคลังนี้ ตัดออกให้แล้ว':'')+'</div>':'')+(own.length>sure.length?'<div class="note">มี '+(own.length-sure.length)+' รายการที่ชื่อคล้ายแต่ไม่ตรงทั้งหมด จะยังไม่เลือกให้ ตรวจได้ในขั้นต่อไป</div>':'')+(miss.length&&own.length?'<div class="note"><strong>ยาในคลัง '+miss.length+' รายการไม่มีในไฟล์นี้:</strong> '+h(miss.slice(0,12).map(m=>m.name).join(', '))+(miss.length>12?' และอื่น ๆ':'')+'</div>':''):'<p><strong>พบ '+n+' รายการ</strong> (รายการที่ '+a.no+'–'+z.no+') ยังไม่ได้บันทึกเข้าระบบ</p>';
+  if(I.sheets){x+='<details '+(I.mapOpen?'open':'')+' data-t="map"><summary>ตั้งค่าคอลัมน์ในไฟล์</summary>'+(I.sheets.length>1?'<label class="f"><span>แผ่นงาน</span><select data-c="sheet">'+I.sheets.map((s,i)=>'<option value="'+i+'" '+(i===I.si?'selected':'')+'>'+h(s.n)+'</option>').join('')+'</select></label>':'')+'<div class="row">'+COLS.map(([k,l])=>'<label class="f" style="width:140px;margin:.2rem 0"><span class="sm">'+l+'</span><select data-c="col" data-k="'+k+'"><option value="-1">ไม่มี</option>'+colOpts(I.map[k])+'</select></label>').join('')+'</div></details>'}
+  if(own&&!own.length)return x+'<div class="note r" role="alert">ไฟล์นี้ไม่มียาของคลังนี้เลย จึงนำเข้าไม่ได้ ตรวจว่าเลือกไฟล์ถูกหรือไม่</div></main>';
+  if(own)x+='<div class="stick" style="max-height:44vh">'+miniTable(own.map(m=>m.f))+'</div>';
+  else x+=miniTable(I.rows.slice(0,5));
+  if(!own)x+='<h2>จะนำเข้ารายการไหน</h2><label class="c"><input type="radio" name="rng" data-c="all" value="1" '+(I.all?'checked':'')+'>นำเข้าทั้งหมด '+n+' รายการ</label><label class="c"><input type="radio" name="rng" data-c="all" value="" '+(I.all?'':'checked')+'>นำเข้าเฉพาะช่วง</label>';
+  if(!own&&!I.all)x+='<div class="row">รายการที่ <input type="number" min="1" data-i="from" value="'+h(I.from)+'" style="width:100px" aria-label="ตั้งแต่รายการที่"> ถึง <input type="number" min="1" data-i="to" value="'+h(I.to)+'" style="width:100px" aria-label="ถึงรายการที่"></div><p id="rngInfo">'+rngInfo()+'</p>';
+  if(I.mode==='items'){
+    x+='<label class="c"><input type="checkbox" data-c="withLoc" '+(I.withLoc?'checked':'')+'>เก็บที่อยู่ยาด้วย</label>';
+    const has=I.rows.some(r=>r.hos!=='');
+    if(has&&!I.openRound)x+='<h2 style="margin-top:1rem">นำยอดคงคลังเข้าเลยไหม</h2><label class="c"><input type="radio" name="th" data-c="takeHos" value="" '+(I.takeHos===false?'checked':'')+'>ยังไม่เอา สร้างรายการยาไว้ก่อน (เอาแค่ชื่อกับหน่วย)</label><label class="c"><input type="radio" name="th" data-c="takeHos" value="1" '+(I.takeHos?'checked':'')+'>เอายอดเข้าเลย และเปิดรอบนับทันที</label>';
+    if(I.takeHos)x+='<label class="f" style="max-width:380px"><span>ชื่อรอบนับ</span><input type="text" data-i="title" value="'+h(I.title||(I.title=monthTitle()))+'"></label><label class="c"><input type="checkbox" data-c="blind" '+(I.blind?'checked':'')+'>ซ่อนยอด HOS จากคนอื่นที่มาช่วยนับ</label>';
+  }
+  if(I.mode==='hos'||I.takeHos)x+='<label class="f" style="max-width:380px"><span>ยอดนี้ดึงจาก HOSxP เมื่อ (สำคัญต่อการคิดผลต่าง)</span><input type="datetime-local" data-i="hosAt" value="'+h(I.hosAt)+'"></label>';
+  if(I.mode==='hos'&&I.rows.some(r=>r.seq>0))x+='<label class="c"><input type="checkbox" data-c="reseq" '+(I.reseq?'checked':'')+'>ใช้เลขลำดับตามไฟล์นี้ (ให้ตรงกับใบที่พิมพ์จาก HOSxP รอบเดียวกัน)</label>';
+  if(I.mode==='counts')x+='<label class="c"><input type="checkbox" data-c="over" '+(I.over?'checked':'')+'>เขียนทับช่องที่มีคนนับไว้แล้ว (ถ้าไม่เลือก ระบบจะข้ามช่องนั้น)</label>';
+  return x+'<div class="row" style="margin-top:1rem"><button class="btn p" data-a="stage">ยืนยันนำเข้า</button><span class="mute sm">ขั้นต่อไปยังแก้หรือยกเลิกได้</span></div></main>';
+}
+function colOpts(sel){const w=Math.max(...I.sheets[I.si].g.slice(0,30).map(r=>r.length));return Array.from({length:Math.min(w,26)},(_,i)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+String.fromCharCode(65+i)+'</option>').join('')}
+function rngInfo(){const p=picked();if(!I.from||!I.to)return'<span class="mute">ใส่เลขลำดับตามในไฟล์</span>';return p.length?'เลือก '+p.length+' รายการ: '+h(p[0].name)+' <strong>ถึง</strong> '+h(p[p.length-1].name):'<span class="bad">ไม่มีรายการในช่วงนี้</span>'}
+function cnt(v){return typeof v==='number'&&isNaN(v)?'<span class="bad">อ่านไม่ได้</span>':fmt(v)}
+function miniTable(rows){const f=I.mode==='counts';return'<div class="tw"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อยา</th><th>หน่วย</th><th>ที่อยู่ยา</th><th class="num">คงคลัง</th>'+(f?FL.map(([,n,c])=>'<th class="'+c+'">'+n+'</th>').join(''):'')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td class="num">'+r.no+'</td><td class="nm">'+h(r.name)+'</td><td>'+h(r.unit)+'</td><td>'+h(r.loc)+'</td><td class="num">'+cnt(r.hos)+'</td>'+(f?FL.map(([k])=>'<td class="num">'+cnt(r[k])+'</td>').join(''):'')+'</tr>').join('')+'</tbody></table></div>'}
+function setGrid(){const s=I.sheets[I.si];I.rows=gridRows(s.g,I.map);if(!I.rows.length){I.rows=null;I.err='ไม่พบชื่อยาในไฟล์นี้ ตรวจว่าเลือกไฟล์ถูกหรือไม่'}}
+function took(r,name){I.err='';I.staged=null;I.file=name;I.sheets=null;I.warn=r.warn||'';if(r.at)I.hosAt=r.at;
+  if(r.sheets){I.sheets=r.sheets;I.si=Math.max(0,r.sheets.findIndex(s=>guessCols(s.g).header));I.map=guessCols(I.sheets[I.si].g);setGrid()}else I.rows=r.rows}
+async function onFile(f){if(!f)return;busy('กำลังอ่านไฟล์…');I.rows=null;I.err='';
+  try{const n=f.name.toLowerCase();let r;if(/\.(xls|xlsx|csv)$/.test(n))r=await readXls(f);else if(/\.pdf$/.test(n))r=await readPdf(f);else if(/^image\/(jpeg|png|webp)$/.test(f.type)){if(!HOME.image)throw new Error('ยังไม่ได้เปิดการอ่านรูปในระบบ ใช้แท็บ “วางตาราง” ได้เลย มีคำสั่งสำหรับ Gemini ให้คัดลอก');r=await readImg(f)}else throw new Error('รองรับ Excel, PDF, JPG และ PNG เท่านั้น');took(r,f.name)}
+  catch(e){I.file=f.name;I.err=e.message||'อ่านไฟล์ไม่ได้'}finally{busy();draw()}}
+function doStage(){
+  const p=picked();
+  if(!p.length)return alertBox('ยังไม่ได้เลือกช่วงรายการที่ถูกต้อง');
+  if(I.mode==='items'&&I.takeHos===null&&!I.openRound&&I.rows.some(r=>r.hos!==''))return alertBox('เลือกก่อนว่าจะนำยอดคงคลังเข้าเลยหรือไม่');
+  if((I.mode==='hos'||I.takeHos)&&!I.hosAt)return alertBox('ใส่วันเวลาที่ดึงยอดจาก HOSxP');
+  if(I.mode==='items'){const have=new Set(I.existing.map(strip)),seen=new Set;
+    I.staged=p.map(r=>{const k=strip(r.name),w=[];let on=true;if(have.has(k)){w.push('มีในคลังแล้ว');on=false}else if(seen.has(k)){w.push('ซ้ำในไฟล์');on=false}seen.add(k);
+      const rest=isRest(r.name)&&!r.hos;if(rest)w.push('ชื่อระบุว่าเลิกใช้ จะแสดงเป็นแถบเทา ไม่ต้องนับ');if(!r.unit)w.push('ไม่มีหน่วย');if(r.unsure)w.push('อ่านจากรูปไม่ชัด');if(I.takeHos&&(r.hos===''||isNaN(r.hos)))w.push('ไม่มียอดคงคลัง');return{r,on,lock:!on,rest,w}})}
+  else{const m=matched();I.miss=I.target.filter(t=>t.status==='ใช้'&&!m.some(x=>x.to===t));I.extra=m.filter(x=>!x.to).length;
+    const ks=I.mode==='hos'?['hos','prev']:FL.map(f=>f[0]);
+    I.staged=m.filter(x=>x.to).map(x=>{const w=[],set={};let bad=false;ks.forEach(k=>{const v=x.f[k];if(v==='')return;if(isNaN(v)||(I.mode==='counts'&&v<0)){bad=true;return}
+        if(I.mode==='counts'&&x.to[k]!==''&&x.to[k]!==v&&!I.over){w.push(FN[k]+' มียอด '+fmt(x.to[k])+' แล้ว ข้าม');return}set[k]=v});
+      if(bad)w.push('มีตัวเลขที่อ่านไม่ได้');if(x.how==='guess')w.unshift('ชื่อไม่ตรงทั้งหมด ตรวจก่อนเลือก');if(x.f.unsure)w.push('อ่านจากรูปไม่ชัด');const none=!Object.keys(set).length;if(none&&!w.length)w.push('ไม่มีตัวเลขให้นำเข้า');return{x,set,w,on:!none&&!bad&&!x.f.unsure&&x.how!=='guess',lock:none}})}
+  draw();scrollTo(0,0)}
+function stagePage(){
+  const T=I.staged,on=T.filter(t=>t.on).length;let x='';
+  const chk=(t,i)=>'<td><input type="checkbox" data-c="pick" data-n="'+i+'" '+(t.on?'checked':'')+(t.lock?' disabled':'')+' aria-label="เลือก"></td>';
+  if(I.mode==='items')x='<p>เลือกไว้ <strong id="onN">'+on+'</strong> จาก '+T.length+' รายการ เอาติ๊กออกได้ถ้าไม่ต้องการ</p><div class="tw stick"><table><thead><tr><th></th><th class="num">ลำดับ</th><th>ชื่อยา</th><th>หน่วย</th>'+(I.withLoc?'<th>ที่อยู่ยา</th>':'')+(I.takeHos?'<th class="num">คงคลัง</th>':'')+'<th>ข้อสังเกต</th></tr></thead><tbody>'+T.map((t,i)=>'<tr>'+chk(t,i)+'<td class="num">'+t.r.no+'</td><td class="nm">'+h(t.r.name)+'</td><td>'+h(t.r.unit)+'</td>'+(I.withLoc?'<td>'+h(t.r.loc)+'</td>':'')+(I.takeHos?'<td class="num">'+cnt(t.r.hos)+'</td>':'')+'<td class="sm" style="color:var(--warn)">'+h(t.w.join(', '))+'</td></tr>').join('')+'</tbody></table></div>';
+  else{const hos=I.mode==='hos',ks=hos?['hos','prev']:FL.map(f=>f[0]),use=ks.filter(k=>T.some(t=>t.set[k]!==undefined));
+    x='<p>จับคู่ชื่อยาได้ <strong>'+T.length+'</strong> รายการ เลือกไว้ <strong id="onN">'+on+'</strong>'+'</p>'+(I.miss.length?'<div class="note"><strong>'+I.miss.length+' รายการในคลังไม่มีในไฟล์นี้:</strong> '+h(I.miss.slice(0,12).map(m=>m.name).join(', '))+(I.miss.length>12?' และอื่น ๆ':'')+'</div>':'')+
+    '<div class="tw stick"><table><thead><tr><th></th><th class="num">ลำดับ</th><th>ชื่อยาในคลัง</th>'+use.map(k=>'<th class="num">'+FN[k]+'</th>').join('')+'<th>ข้อสังเกต</th></tr></thead><tbody>'+T.map((t,i)=>'<tr>'+chk(t,i)+'<td class="num">'+(hos&&I.reseq&&t.x.f.seq>0&&t.x.f.seq!==t.x.to.seq?t.x.f.seq+'<div class="sm mute">เดิม '+t.x.to.seq+'</div>':t.x.to.seq)+'</td><td class="nm">'+h(t.x.to.name)+(t.x.how!=='exact'?'<div class="sm mute">ในไฟล์: '+h(t.x.f.name)+'</div>':'')+'</td>'+use.map(k=>'<td class="num">'+(t.set[k]===undefined?'':fmt(t.set[k])+(t.x.to[k]!==''&&t.x.to[k]!=null&&t.x.to[k]!==t.set[k]?'<div class="sm mute">เดิม '+fmt(t.x.to[k])+'</div>':''))+'</td>').join('')+'<td class="sm" style="color:var(--warn)">'+h(t.w.join(', '))+'</td></tr>').join('')+'</tbody></table></div>'}
+  return x+'<div class="row"><button class="btn p" data-a="commit" '+(on?'':'disabled')+'>'+(I.mode==='items'?'ยืนยันสร้างรายการ':'ยืนยันบันทึกยอด')+'</button><button class="btn" data-a="impBack">ย้อนกลับ</button></div>'}
+async function commit(){
+  const T=I.staged.filter(t=>t.on),via=I.src==='paste'?'วางตาราง':'นำเข้าไฟล์',at=I.hosAt.replace('T',' ');
+  if(I.mode==='items'){
+    const ok=v=>typeof v==='number'&&!isNaN(v)?v:'',items=T.map(t=>({seq:t.r.seq>0?t.r.seq:t.r.no,name:t.r.name,unit:t.r.unit,loc:I.withLoc?t.r.loc:'',status:t.rest?'พัก':'ใช้'}));
+    if(I.listId){const r=await call('addItems',{listId:I.listId,items},'กำลังสร้างรายการ…');toast('เพิ่ม '+r.added+' รายการแล้ว');I=null;return loadList(V.back||r.listId||CUR)}
+    const r=await call('createList',{name:I.name,type:I.type,items,round:I.takeHos?{title:I.title,date:today(),hosAt:at,blind:I.blind,hos:T.map(t=>({name:t.r.name,hos:ok(t.r.hos)}))}:null},'กำลังสร้างรายการ…');
+    toast('สร้างคลังแล้ว '+r.added+' รายการ');I=null;return r.roundId?openRound(r.roundId):loadList(r.id)}
+  const id=I.roundId;
+  if(I.mode==='hos'){const r=await call('saveHos',{roundId:id,hosAt:at,via,rows:T.map(t=>Object.assign({itemId:t.x.to.itemId,seq:I.reseq&&t.x.f.seq>0?t.x.f.seq:''},t.set))},'กำลังบันทึกยอด…');toast('บันทึกยอด '+r.updated+' รายการแล้ว')}
+  else{const r=await call('saveCounts',{roundId:id,via,force:I.over,rows:T.map(t=>({itemId:t.x.to.itemId,set:t.set,expect:Object.fromEntries(Object.keys(t.set).map(k=>[k,t.x.to[k]]))}))},'กำลังบันทึกยอดนับ…');
+    if(r.conflicts.length)await alertBox('มีคนกรอก '+r.conflicts.length+' ช่องระหว่างที่คุณตรวจอยู่ ระบบคงยอดของเขาไว้: '+r.conflicts.slice(0,8).map(c=>c.name+' '+FN[c.field]).join(', '));else toast('บันทึกยอดนับ '+r.rows.length+' รายการแล้ว')}
+  I=null;openRound(id)}
+let CUR='';
+
+/* ================= รอบนับ ================= */
+let R=null,P={},F={flt:'all',floor:'',sort:'seq',q:''},PANEL=null,saving=false,saveT,netErr=false;
+async function openRound(id){
+  const d=await call('round',{id});R=d;P=store.get('pend_'+id)||{};F.q='';F.flt='all';micCancel();Object.assign(VC,{id:'',msg:'',opts:[],wait:[],undo:null,last:null});applyPending();V={page:'round'};draw();if(Object.keys(P).length)queueSave()}
+function applyPending(){R.rows.forEach(r=>{if(P[r.itemId])Object.assign(r,P[r.itemId].set)})}
+function calc(x){let t=0,any=false,full=true;FL.forEach(([k,,,z])=>{if(x[k]!==''){t+=+x[k];any=true}else if(x.places.includes(z))full=false});t=Math.round(t*100)/100;return{t,any,full:any&&full,d:x.hos===''?'':Math.round((t-x.hos)*100)/100}}
+/* ต้องนับ: ยาปกติ และแถบเทาที่มีคนกรอกยอดไว้ */
+const active=r=>r.status==='ใช้'||(r.status==='พัก'&&calc(r).any),gray=r=>r.status==='พัก'&&!calc(r).any;
+const todo=r=>F.floor?r[F.floor]===''&&r.places.includes(FL.find(f=>f[0]===F.floor)[3]):!calc(r).full;
+function visible(){let a=R.rows.filter(r=>F.flt==='rest'?r.status==='ซ่อน':F.flt==='all'?r.status!=='ซ่อน'&&!(F.noGray&&gray(r)):active(r));
+  if(F.flt==='todo')a=a.filter(todo);if(F.flt==='diff')a=a.filter(r=>{const c=calc(r);return(c.full||c.any&&!isOpen())&&c.d!==''&&c.d!==0});
+  const c=new Intl.Collator('th',{numeric:true});return find(a.sort(F.sort==='loc'?(m,n)=>(!m.loc-!n.loc)||c.compare(m.loc,n.loc)||m.seq-n.seq:F.sort==='name'?(m,n)=>c.compare(m.name,n.name):(m,n)=>m.seq-n.seq),F.q)}
+const isOpen=()=>R.round.status==='open';
+function roundPage(){const r=R.round,o=isOpen();
+  return'<main><button class="btn s" data-a="openList" data-v="'+R.list.id+'">← '+h(R.list.name)+'</button><div class="row sp" style="margin-top:.6rem"><div><h1>'+h(R.list.name)+'</h1><p class="mute sm">'+h(r.title)+' · '+(r.hosAt?'ยอด HOS ณ '+h(r.hosAt):'ยังไม่มียอด HOS')+(o?'':' · ปิดรอบโดย '+h(r.closedBy)+' '+h(r.closedAt))+'</p></div><div class="row acts">'+
+  (o&&R.canEdit?'<button class="btn" data-a="impHos">นำเข้ายอด HOS</button>':'')+(o?'<button class="btn" data-a="impCounts">นำเข้าจากใบนับ</button>':'')+'<button class="btn" data-a="printMenu">พิมพ์</button><button class="btn" data-a="exportX">ส่งออก Excel</button><button class="btn" data-a="hist">ประวัติ</button>'+(R.canEdit?(o?'<button class="btn d" data-a="closeR">ปิดรอบ</button>':'<button class="btn" data-a="reopen">เปิดรอบอีกครั้ง</button>'):'')+'</div></div>'+
+  (R.hidden?'<div class="note">ผู้ดูแลคลังตั้งให้ซ่อนยอด HOS ระหว่างนับ</div>':'')+
+  '<div class="bar2"><div class="row sp"><div class="row"><span class="sm">กำลังนับที่</span><div class="seg fl scr">'+[['','ทุกจุด','']].concat(FL).map(([k,n,c])=>'<button class="'+(c||'')+'" data-a="floor" data-v="'+k+'" aria-pressed="'+(F.floor===k)+'">'+n+'</button>').join('')+'</div></div><div id="sum" class="sm"></div></div>'+
+  '<div class="row" style="margin-top:.5rem"><input type="search" data-i="q" placeholder="ค้นเลขลำดับ ชื่อยา หรือที่อยู่" value="'+h(F.q)+'" style="flex:1 1 200px;width:auto" aria-label="ค้นยา"><div class="seg scr" id="flt"></div><select data-c="sort" style="width:auto" aria-label="เรียงตาม">'+[['seq','เรียงตามลำดับ'],['loc','เรียงตามที่อยู่ยา'],['name','เรียงตามชื่อ']].map(([k,n])=>'<option value="'+k+'" '+(F.sort===k?'selected':'')+'>'+n+'</option>').join('')+'</select></div><label class="c sm" id="gt" hidden><input type="checkbox" data-c="noGray" '+(F.noGray?'checked':'')+'><span></span></label></div><div id="rows"></div></main>'}
+function drawSum(){if(!$('#sum'))return;const a=R.rows.filter(active),shown=R.rows.filter(r=>r.status!=='ซ่อน').length,gn=R.rows.filter(gray).length;let done=0,df=0;a.forEach(r=>{const c=calc(r);if(c.full)done++;if((c.full||c.any&&!isOpen())&&c.d!==''&&c.d!==0)df++});const p=Object.keys(P).length;
+  $('#sum').innerHTML='นับครบ <strong>'+done+'/'+a.length+'</strong> · '+(p?(netErr?'<span class="bad">ยังบันทึกไม่ได้ '+p+' รายการ กำลังลองใหม่</span>':'กำลังบันทึก…'):'บันทึกแล้ว');
+  const t=a.filter(todo).length,rs=R.rows.length-shown;const gt=$('#gt');gt.hidden=!gn;$('span',gt).textContent='ซ่อนแถบเทา '+gn+' รายการ (เฉพาะหน้าจอของฉัน)';
+  $('#flt').innerHTML=[['all','ทั้งหมด '+(shown-(F.noGray?gn:0))],['todo','ยังไม่นับ '+t],['diff','มีผลต่าง '+df]].concat(rs?[['rest','พัก '+rs]]:[]).map(([k,n])=>'<button data-a="flt" data-v="'+k+'" aria-pressed="'+(F.flt===k)+'">'+n+'</button>').join('')}
+const dcell=c=>!c.any||c.d===''?['','']:c.full?[sgn(c.d),c.d?'no':'']:[sgn(c.d),'part'];
+function drawRows(){drawRows0();markCur();drawDock()}
+function drawRows0(){const a=visible(),o=isOpen();drawSum();
+  if(!a.length){$('#rows').innerHTML='<p class="empty">'+(F.flt==='todo'&&!F.q?'นับครบทุกรายการแล้ว':'ไม่พบรายการ')+'</p>';return}
+  if(wide())$('#rows').innerHTML='<div class="tw stick"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อยา</th><th>หน่วย</th><th class="num">ยอด HOS</th>'+FL.map(([,n,c])=>'<th class="'+c+'">'+n+'</th>').join('')+'<th class="num">รวม</th><th class="num">ผลต่าง<br><span class="sm" style="font-weight:400">ติดลบ = ขาด</span></th><th>ที่อยู่ยา</th><th class="num">ครั้งก่อน</th></tr></thead><tbody>'+a.map(r=>{const c=calc(r),d=dcell(c);return'<tr data-id="'+r.itemId+'" class="'+(gray(r)?'gr':'')+'"><td class="num">'+r.seq+'</td><td class="nm"><button data-a="panel" data-v="'+r.itemId+'">'+h(r.name)+'</button>'+(r.note?'<div class="sm mute">'+h(r.note)+'</div>':'')+'</td><td>'+h(r.unit)+'</td><td class="num">'+fmt(r.hos)+'</td>'+FL.map(([k,n,cl,z])=>'<td class="q '+cl+(r[k]===''&&!r.places.includes(z)?' off':'')+'"><input type="text" inputmode="tel" data-f="'+k+'" value="'+fmt(r[k])+'" aria-label="'+n+' '+h(r.name)+'" '+(o?'':'readonly')+'></td>').join('')+'<td class="num tot">'+(c.any?fmt(c.t):'')+'</td><td class="num df '+d[1]+'">'+d[0]+'</td><td style="white-space:nowrap">'+h(r.loc)+'</td><td class="num">'+sgn(r.prev)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  else $('#rows').innerHTML='<div class="cards">'+a.map(r=>{const c=calc(r),d=dcell(c);return'<button class="cd '+(gray(r)?'gr':'')+'" data-a="panel" data-v="'+r.itemId+'"><span class="t">'+r.seq+'. '+h(r.name)+'</span><br><span class="mute sm">'+h([r.loc||'ไม่ระบุที่อยู่',r.hos===''?'':'HOS '+fmt(r.hos)+' '+r.unit].filter(Boolean).join(' · '))+'</span><span class="v">'+FL.map(([k,n,cl,z])=>r[k]===''&&!r.places.includes(z)?'':'<span class="pl '+cl+(r[k]===''?' e':'')+'">'+n+': '+(r[k]===''?'–':fmt(r[k]))+'</span>').join('')+(gray(r)?'<span class="sm">เลิกใช้ ไม่ต้องนับ</span>':'')+(d[0]?'<span class="pl df '+d[1]+'">'+(d[1]==='part'?'ยังไม่ครบ ':'ต่าง ')+d[0]+'</span>':'')+'</span></button>'}).join('')+'</div>'}
+function patchRow(r){const tr=$('tr[data-id="'+r.itemId+'"]');if(!tr)return;const c=calc(r),d=dcell(c);tr.classList.toggle('gr',gray(r));FL.forEach(([k,,,z])=>{const i=$('[data-f='+k+']',tr);if(i!==document.activeElement)i.value=fmt(r[k]);i.parentNode.classList.toggle('off',r[k]===''&&!r.places.includes(z))});$('.tot',tr).textContent=c.any?fmt(c.t):'';const x=$('.df',tr);x.textContent=d[0];x.className='num df '+d[1]}
+/* กรอกได้ทั้งตัวเลขและสูตรง่าย ๆ เช่น 10*100+45 */
+function evalQty(s){s=String(s).replace(/[,\s]/g,'').replace(/[x×]/gi,'*');if(s==='')return'';if(!/^\d+(\.\d+)?([+*]\d+(\.\d+)?)*$/.test(s))return NaN;return Math.round(s.split('+').reduce((a,t)=>a+t.split('*').reduce((m,n)=>m*n,1),0)*100)/100}
+function setVal(r,k,v,via){if(r[k]===v)return;const p=P[r.itemId]=P[r.itemId]||{set:{},expect:{}};if(!(k in p.expect))p.expect[k]=r[k];p.set[k]=v;p.via=via||'คีย์';r[k]=v;store.set('pend_'+R.round.id,P);patchRow(r);drawSum();queueSave()}
+function queueSave(ms){clearTimeout(saveT);saveT=setTimeout(flush,ms||500)}
+async function flush(){
+  if(saving||!R)return;const ids=Object.keys(P);if(!ids.length)return;saving=true;const id=R.round.id,sent=P;P={};
+  const groups={};ids.forEach(i=>{const v=sent[i].via;(groups[v]=groups[v]||[]).push(i)});const conf=[];let back={};
+  try{for(const v in groups){const r=await rpc('saveCounts',{roundId:id,via:v,rows:groups[v].map(i=>({itemId:i,set:sent[i].set,expect:sent[i].expect}))});groups[v].forEach(i=>delete sent[i]);conf.push(...r.conflicts);
+      if(R&&R.round.id===id)r.rows.forEach(x=>{const w=R.rows.find(q=>q.itemId===x.itemId);if(w){w.by=x.by;w.at=x.at}})}netErr=false}
+  catch(e){back=sent;if(e.code==='LOGIN'){saving=false;P=merge(back,P);store.set('pend_'+id,P);const keep=P;logout('หมดเวลาเข้าใช้ เข้าสู่ระบบอีกครั้ง ยอดที่ยังไม่บันทึกยังอยู่ในเครื่องนี้');store.set('pend_'+id,keep);return}
+    if(e.code==='CLOSED'){back={};alertBox('รอบนับนี้ถูกปิดแล้ว ยอดล่าสุดของคุณไม่ได้บันทึก: '+ids.map(i=>(R.rows.find(r=>r.itemId===i)||{}).name).slice(0,8).join(', '))}
+    else if(e.code!=='NET'&&e.code!=='BUSY'){back={};alertBox('บันทึกไม่สำเร็จ: '+e.message)}else netErr=true}
+  saving=false;P=merge(back,P);store.set('pend_'+id,Object.keys(P).length?P:null);
+  if(R&&R.round.id===id){for(const c of conf){const r=R.rows.find(x=>x.itemId===c.itemId);const mine=await dialog('<h2>'+h(c.name)+'</h2><p>'+FN[c.field]+' มีคนกรอกไว้ก่อนแล้ว</p><p>'+h(c.by)+' กรอก <strong>'+h(c.field==='note'?c.theirs:fmt(c.theirs))+'</strong> ส่วนคุณกรอก <strong>'+h(c.field==='note'?c.mine:fmt(c.mine))+'</strong></p><div class="row end"><button type="button" class="btn" data-a="dlgCancel">ใช้ยอดเดิมของเขา</button><button class="btn p">ใช้ยอดของฉัน</button></div>');
+      r[c.field]=c.theirs;if(mine)setVal(r,c.field,c.mine,'คีย์');else patchRow(r)}
+    drawSum()}
+  if(Object.keys(P).length)queueSave(netErr?5000:300)}
+function merge(a,b){const o=Object.assign({},a);for(const i in b)o[i]=o[i]?{set:Object.assign({},o[i].set,b[i].set),expect:Object.assign({},b[i].expect,o[i].expect),via:b[i].via}:b[i];return o}
+/* ดึงยอดที่คนอื่นกรอกทุก 15 วินาที */
+setInterval(async()=>{if(V.page!=='round'||document.hidden||saving||Object.keys(P).length||!isOpen())return;const id=R.round.id;
+  try{const d=await rpc('round',{id,ver:R.ver});if(d.same||!R||R.round.id!==id||V.page!=='round'||saving||Object.keys(P).length)return;const n=R.rows.length,st=R.round.status;R=d;if(PANEL)PANEL.r=R.rows.find(r=>r.itemId===PANEL.r.itemId)||PANEL.r;
+    if(st!==d.round.status){draw();return}if(n!==d.rows.length||!wide()){drawRows()}else{d.rows.forEach(patchRow);drawSum();drawDock()}}catch(e){if(e.code==='LOGIN')logout(e.message)}},15000);
+
+/* ================= แผงนับทีละรายการ ================= */
+function openPanel(id){const ids=visible().map(r=>r.itemId);showPanel(id,ids)}
+function showPanel(id,ids){const r=R.rows.find(x=>x.itemId===id),d={};FL.forEach(([k])=>d[k]=r[k]===''?'':String(r[k]));d.note=r.note;
+  let act=F.floor||(FL.find(f=>r.places.includes(f[3])&&r[f[0]]==='')||FL.find(f=>r.places.includes(f[3]))||FL[0])[0];VC.id=id;PANEL={r,ids,d,act,via:'คีย์',heard:'',bad:{}};sayStart();drawPanel(true)}
+function drawPanel(focus){const{r,d,act,ids}=PANEL,o=isOpen(),i=ids.indexOf(r.itemId);
+  /* #say คือช่องพิมพ์จริงช่องเดียวของโหมดพูด วางซ้อนบนช่องที่เลือก ห้ามวาดใหม่หรือย้ายโฟกัส มิฉะนั้นมือถือจะตัดไมค์ */
+  if(!$('#pb'))$('#panel').innerHTML='<div class="ov b"><form class="dl pn" data-s="panel" role="dialog" aria-modal="true"><div id="ph"></div><div id="fw"><input type="text" id="say" tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="พูดหรือพิมพ์ยอด"><div id="fr"></div></div><p class="heard sm" id="heard" aria-live="polite"></p><div id="pb"></div>'+(o?'<div class="psv"><button class="btn p">บันทึกและถัดไป</button></div>':'')+'</form></div>';
+  const vo=o&&SAY.mode;
+  $('#ph').innerHTML='<div class="row sp"><span class="mute sm">กำลังนับ '+(i+1)+' จาก '+ids.length+' รายการ</span><button type="button" class="btn s" data-a="closePanel">ปิด</button></div><h1 style="font-size:1.2rem;margin:.3rem 0">'+r.seq+'. '+h(r.name)+'</h1><p><strong>'+h(r.loc||'ไม่ระบุที่อยู่ยา')+'</strong> <span class="mute">หน่วย '+h(r.unit)+'</span></p>';
+  $('#heard').innerHTML=PANEL.heard;$('#say').hidden=!vo;
+  $('#fr').innerHTML=(o&&touch()?'<div class="row sp" style="margin:.4rem 0"><div class="seg"><button type="button" data-a="kb" data-v="say" aria-pressed="'+vo+'">พูด</button><button type="button" data-a="kb" data-v="num" aria-pressed="'+!vo+'">แป้นตัวเลข</button></div><details style="flex:1 1 100%"><summary class="sm">วิธีพูด</summary><p class="sm mute">แตะช่องที่จะกรอก กดไมค์บนแป้นพิมพ์ (ใช้แป้นภาษาไทย) แล้วพูดยอด เช่น “สี่ร้อยเก้าสิบ” จากนั้นแตะช่องถัดไปแล้วพูดต่อได้ คูณบวกได้ เช่น “สิบ คูณ หนึ่งร้อย บวก ห้า” พูด “ถัดไป” เพื่อบันทึกแล้วไปยาตัวต่อไป</p></details></div>':'')+
+  (vo?FL.map(([k,n,c,z])=>{const on=SAY.on&&k===act,b=PANEL.bad[k];return'<div class="pf '+c+(r.places.includes(z)?'':' na')+(on?' act':'')+'" data-k="'+k+'"><span class="pn1">'+n+'</span><div class="vb" role="button" tabindex="0" data-a="pick" data-v="'+k+'" aria-label="'+n+' '+h(d[k]||'ว่าง')+'">'+(b?'<span class="bad sm">'+h(b)+'</span>':d[k]!==''?'<b>'+h(fmt(evalQty(d[k]))||d[k])+'</b>':on?'':'<span class="mute sm">'+(r.places.includes(z)?'แตะเพื่อพูด':'ไม่มีที่จุดนี้')+'</span>')+(on?'<i></i>':'')+'</div>'+(d[k]!==''||b?'<button type="button" class="vx" data-a="wipe" data-v="'+k+'" aria-label="ล้าง '+n+'">✕</button>':'')+'</div>'}).join(''):FL.map(([k,n,c,z])=>'<div class="pf '+c+(r.places.includes(z)?'':' na')+(k===act&&o?' act':'')+'" data-k="'+k+'"><label for="p_'+k+'">'+n+'</label><input id="p_'+k+'" type="text" inputmode="tel" autocomplete="off" data-p="'+k+'" value="'+h(d[k])+'" '+(o?'':'readonly')+' placeholder="'+(r.places.includes(z)?'':'ไม่มีที่จุดนี้')+'"></div>').join(''));
+  $('#pb').innerHTML='<div class="sum" id="psum"></div>'+
+  '<label class="f"><span>หมายเหตุ</span><input type="text" data-p="note" maxlength="300" value="'+h(d.note)+'" '+(o?'':'readonly')+'></label>'+(o&&R.canEdit?'<p><button type="button" class="btn s" data-a="hide">'+(r.status==='ซ่อน'?'เลิกพัก นำกลับมาแสดง':'พักรายการนี้ (ซ่อนจากหน้านับ)')+'</button></p>':'')+(r.by?'<p class="mute sm">แก้ล่าสุดโดย '+h(r.by)+' '+h(r.at)+'</p>':'')+
+  '<div class="row sp pbtn"><button type="button" class="btn" data-a="pPrev" '+(i>0?'':'disabled')+'>ก่อนหน้า</button>'+(o?'<button type="button" class="btn" data-a="zero">ช่องว่างที่เหลือ = 0</button>':'<button type="button" class="btn" data-a="pNext">ถัดไป</button>')+'</div>';
+  drawPSum();fitPanel();if(vo)placeSay();else if(focus&&o){const e=$('#p_'+act);e.focus();e.select()}}
+function drawPSum(){const{r,d}=PANEL,x=Object.assign({},r);let bad=false;FL.forEach(([k])=>{const v=evalQty(d[k]);if(typeof v==='number'&&isNaN(v)){bad=true;x[k]=''}else x[k]=v});const c=calc(x),q=dcell(c);
+  $('#psum').innerHTML='<div><span>ยอด HOS</span><b>'+(R.hidden?'ซ่อน':r.hos===''?'–':fmt(r.hos))+'</b></div><div><span>รวมที่นับ</span><b>'+(bad?'<span class="bad">ตัวเลขผิด</span>':c.any?fmt(c.t):'–')+'</b></div><div><span>ผลต่าง'+(q[1]==='part'?' (ยังไม่ครบ)':'')+'</span><b class="'+(q[1]==='no'?'bad':'')+'">'+(bad?'':q[0]===''?'–':q[0])+'</b></div>'}
+function commitPanel(){const{r,d,via}=PANEL,v={};for(const[k,n]of FL){v[k]=evalQty(d[k]);if(typeof v[k]==='number'&&isNaN(v[k])){PANEL.act=k;PANEL.heard='<span class="bad">'+n+' ใส่ได้เฉพาะตัวเลข หรือสูตรเช่น 10*100+45</span>';drawPanel(true);return false}}
+  FL.forEach(([k])=>setVal(r,k,v[k],via));setVal(r,'note',d.note.trim(),via);return true}
+function dirty(){const{r,d}=PANEL;return isOpen()&&(d.note.trim()!==r.note||FL.some(([k])=>evalQty(d[k])!==r[k]))}
+function step(n){const{r,ids}=PANEL;let i=ids.indexOf(r.itemId)+n;const at=j=>R.rows.find(x=>x.itemId===ids[j]);while(n>0&&i<ids.length&&(gray(at(i))||(F.flt==='todo'&&!todo(at(i)))))i++;if(i<0)return;if(i>=ids.length){closePanel();toast('ถึงรายการสุดท้ายแล้ว');return}showPanel(ids[i],ids)}
+function closePanel(){clearTimeout(SAY.t);PANEL=null;$('#panel').innerHTML='';if(V.page==='round')drawRows()}
+function badMsg(){const k=Object.keys(PANEL.bad)[0];if(!k)return false;toast(FN[k]+' ยังแปลงเสียงเป็นยอดไม่ได้ พูดใหม่หรือกด ✕ ก่อน');return true}
+function saveNext(){clearTimeout(SAY.t);if(badMsg())return;if(commitPanel())step(1)}
+
+/* ================= เสียงเป็นตัวเลข ================= */
+const TW={'ศูนย์':0,'หนึ่ง':1,'เอ็ด':1,'สอง':2,'ยี่':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9},TU={'สิบ':10,'ร้อย':100,'พัน':1e3,'หมื่น':1e4,'แสน':1e5,'ล้าน':1e6};
+const TOK=new RegExp('\\d+(?:\\.\\d+)?|'+Object.keys(TW).concat(Object.keys(TU)).join('|')+'|เดียว','g');
+function thaiNum(s){
+  s=s.replace(/(\d),(?=\d{3})/g,'$1');
+  const rest=s.replace(TOK,'').replace(/[\s.,!?]|เม็ด|แคปซูล|ซอง|หลอด|กล่อง|แผง|ขวด|ชิ้น|อัน|ถุง|ครับ|ค่ะ|คะ|นะ/g,'');if(rest)return null;
+  const t=s.match(TOK);if(!t)return null;
+  if(t.every(x=>x in TW||/^\d$/.test(x))&&t.length>1)return+t.map(x=>x in TW?TW[x]:x).join('');
+  let sum=0,cur=null,mil=0,last=Infinity;
+  for(let i=0;i<t.length;i++){const x=t[i];if(x==='เดียว'){if(i&&t[i-1]in TU)continue;return null}
+    if(x in TU){const u=TU[x];if(u===1e6){mil=(sum+(cur||0)||1)*1e6;sum=0;last=Infinity}else{if(u>=last)return null;sum+=(cur==null?1:cur)*u;last=u}cur=null}
+    else{if(cur!=null)return null;cur=x in TW?TW[x]:+x}}
+  if(cur!=null){if(cur>=last)return null;sum+=cur}return mil+sum}
+function voiceQty(s){const ps=s.replace(/บวก/g,'+').split('+');let a=0;for(const p of ps){let m=1;for(const q of p.replace(/คูณ|×|\bx\b/gi,'*').split('*')){const n=thaiNum(q);if(n==null)return null;m*=n}a+=m}return a}
+/* Google บล็อกไมค์ในหน้าเว็บ Apps Script จึงรับเสียงผ่านไมค์ของแป้นพิมพ์มือถือ
+   ตราบใดที่ยังไม่ปิดแป้นพิมพ์ จะไม่แก้ข้อความใน #say เอง (แก้แล้วไมค์อาจหยุด) แต่จำว่าใช้ไปถึงไหน (used) แล้วอ่านเฉพาะส่วนที่พูดเพิ่ม */
+/* แตะช่องในแผงนับแล้วพูดผ่านไมค์ของแป้นพิมพ์ ใช้เป็นทางสำรองเมื่อเบราว์เซอร์ไม่มีไมค์แบบกดค้าง */
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+const kbPref=()=>{try{return localStorage.getItem('kb')}catch(e){return null}};
+const SAY={mode:touch()&&kbPref()!=='num',on:false,base:null,act:'',t:0,used:'',at:0,got:false};
+/* เริ่มช่วงใหม่: ข้อความที่พูดไปแล้วเป็นของช่องก่อน */
+function sayStart(){clearTimeout(SAY.t);const y=$('#say');SAY.used=y?y.value:'';SAY.at=Date.now();SAY.got=false;SAY.base=Object.assign({},PANEL.d);SAY.act=PANEL.act}
+function placeSay(){const e=$('.pf[data-k='+PANEL.act+'] .vb'),y=$('#say');if(!e)return;const a=e.getBoundingClientRect(),b=$('#fw').getBoundingClientRect();y.style.cssText='top:'+(a.top-b.top)+'px;left:'+(a.left-b.left)+'px;width:'+a.width+'px;height:'+a.height+'px';if(SAY.on)e.scrollIntoView({block:'nearest'})}
+function pickField(k){PANEL.act=k;PANEL.heard='';sayStart();const y=$('#say');if(document.activeElement!==y)y.focus({preventScroll:true});SAY.on=true;drawPanel()}
+function parseSay(text,act){
+  let s=text.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664),next=false;const set={},o=[];
+  if(/(ลบ|ล้าง)[\s.]*$/.test(s))return{clear:true};
+  if(/(ถัด\s*ไป|บันทึก|ต่อ\s*ไป)[\s.]*$/.test(s)){next=true;s=s.replace(/ถัด\s*ไป|บันทึก|ต่อ\s*ไป/g,' ').trim()}
+  if(s){const re=/(?:ชั้น(?:\s*ที่)?\s*(1|2|3|หนึ่ง|สอง|สาม)|(โรบอท|โรบ็อต|โรบอต|โรบ็อท|โรบอ็ท|robot|ตู้))/gi,parts=[];let m,last=null,pos=0;
+    while(m=re.exec(s)){if(last||s.slice(0,m.index).trim())parts.push([last||act,s.slice(pos,m.index)]);last=m[2]?'robot':{1:'f1',2:'f2',3:'f3','หนึ่ง':'f1','สอง':'f2','สาม':'f3'}[m[1]];pos=re.lastIndex}
+    parts.push([last||act,s.slice(pos)]);
+    for(const[k,v]of parts){act=k;if(!v.trim())continue;const n=voiceQty(v);if(n==null)return{bad:v.trim()};set[k]=n;o.push(FN[k]+' = '+fmt(n))}}
+  return{set,act,next,o}}
+function hear(){
+  if(!PANEL||!isOpen()||!SAY.mode)return;clearTimeout(SAY.t);const v=$('#say').value,k0=SAY.act;
+  if(!v.startsWith(SAY.used)){
+    if(SAY.used.startsWith(v)){PANEL.d[k0]='';delete PANEL.bad[k0]}                 /* กดลบบนแป้นพิมพ์ */
+    else if(Date.now()-SAY.at>1500)PANEL.heard='<span class="bad">แป้นพิมพ์แก้ข้อความเดิม พูดยอดช่องนี้ใหม่อีกครั้ง</span>';
+    sayStart();SAY.got=true;drawPanel();return}
+  const text=v.slice(SAY.used.length).trim();
+  if(!text&&!SAY.got)return;
+  FL.forEach(([k])=>PANEL.d[k]=SAY.base[k]);PANEL.act=k0;delete PANEL.bad[k0];PANEL.heard='';
+  if(!text){PANEL.d[k0]='';drawPanel();return}
+  SAY.got=true;const p=parseSay(text,k0);
+  if(p.clear){PANEL.d[k0]='';sayStart();drawPanel();return}
+  if(p.bad!==undefined){PANEL.d[k0]='';PANEL.bad[k0]=text;drawPanel();return}
+  for(const k in p.set){PANEL.d[k]=String(p.set[k]);delete PANEL.bad[k]}
+  PANEL.act=p.act;if(p.o.length)PANEL.via=/^[\d*+.x×,\s]+$/i.test(text)?'พูด/พิมพ์':'เสียง';
+  drawPanel();if(p.next)SAY.t=setTimeout(sayNext,700)}
+function sayNext(){if(!PANEL)return;const nm=PANEL.r.seq+'. '+PANEL.r.name;saveNext();if(PANEL&&nm!==PANEL.r.seq+'. '+PANEL.r.name){PANEL.heard='บันทึกแล้ว: '+h(nm);$('#heard').innerHTML=PANEL.heard}}
+/* ปุ่มถัดไปบนแป้นพิมพ์: ไปจุดเก็บถัดไปของยาตัวนี้ ถ้าหมดแล้วบันทึก */
+function sayEnter(){const ks=FL.filter(f=>PANEL.r.places.includes(f[3])).map(f=>f[0]),i=ks.indexOf(PANEL.act);if(F.floor||i<0||i>=ks.length-1)sayNext();else pickField(ks[i+1])}
+/* ให้แผงนับพอดีกับส่วนที่เหลือเหนือแป้นพิมพ์ */
+function fitPanel(){const v=window.visualViewport,e=$('#panel .ov');if(!v||!e)return;if(wide()){e.style.cssText='';return}e.style.cssText='top:'+v.offsetTop+'px;height:'+v.height+'px;bottom:auto'}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitPanel);visualViewport.addEventListener('scroll',fitPanel)}
+
+/* ================= พิมพ์และส่งออก ================= */
+function printHtml(x){$('#print').innerHTML=x;setTimeout(()=>window.print(),120)}
+function printRound(kind,hide){const a=visible(),blank=kind==='sheet';
+  printHtml('<h1>โรงพยาบาลมหาวิทยาลัยบูรพา<br>'+(blank?'ใบนับคลังสินค้า':'รายงานผลการนับคลังสินค้า')+'</h1><p>คลัง: '+h(R.list.name)+' &nbsp; '+h(R.round.title)+' &nbsp; ผู้ดูแล: '+h(R.list.owner)+(R.round.hosAt&&!hide?' &nbsp; ยอด HOS ณ '+h(R.round.hosAt):'')+'</p><table><thead><tr><th>ลำดับ</th><th>รายการ</th><th>หน่วย</th><th>ที่อยู่ยา</th>'+(hide?'':'<th>ยอด HOS</th>')+FL.map(f=>'<th>'+f[1]+'</th>').join('')+'<th>รวม</th>'+(blank?'':'<th>ผลต่าง</th>')+'<th>หมายเหตุ</th></tr></thead><tbody>'+a.map(r=>{const c=calc(r);return'<tr class="'+(gray(r)?'g':'')+'"><td class="num">'+r.seq+'</td><td>'+h(r.name)+'</td><td>'+h(r.unit)+'</td><td>'+h(r.loc)+'</td>'+(hide?'':'<td class="num">'+fmt(r.hos)+'</td>')+FL.map(([k,,,z])=>'<td class="num '+(r[k]===''&&!r.places.includes(z)?'g':'')+'" style="min-width:44px">'+(blank?'':fmt(r[k]))+'</td>').join('')+'<td class="num" style="min-width:44px">'+(blank||!c.any?'':fmt(c.t))+'</td>'+(blank?'':'<td class="num">'+(c.any?sgn(c.d):'')+'</td>')+'<td>'+(blank?'':h(r.note))+'</td></tr>'}).join('')+'</tbody></table><p style="margin-top:14mm">ผู้นับ ........................................ วันที่ .................... &nbsp;&nbsp; ผู้ตรวจ ........................................ วันที่ ....................</p>')}
+async function exportX(){busy('กำลังสร้างไฟล์…');try{await lib('xlsx');const a=R.rows.filter(r=>r.status!=='ซ่อน').sort((m,n)=>m.seq-n.seq);
+  const g=[['ลำดับ','ชื่อยา','หน่วย','ยอด HOS','ชั้น 1','ชั้น 2','ชั้น 3','Robot','รวม','ผลต่าง (ติดลบ = ขาด)','ที่อยู่ยา','ผลต่างครั้งก่อน','หมายเหตุ','ผู้กรอกล่าสุด','เวลา']];
+  a.forEach((r,i)=>{const n=i+2,c=calc(r);g.push([r.seq,r.name,r.unit,r.hos,r.f1,r.f2,r.f3,r.robot,c.any?{t:'n',f:'SUM(E'+n+':H'+n+')',v:c.t}:'',c.any&&c.d!==''?{t:'n',f:'I'+n+'-D'+n,v:c.d}:'',r.loc,r.prev,r.note,r.by,r.at].map(x=>x===''?null:x))});
+  const ws=XLSX.utils.aoa_to_sheet(g);ws['!cols']=[6,46,9,10,9,9,9,9,10,12,20,10,24,24,16].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:O'+g.length};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ผลการนับ');XLSX.writeFile(wb,(R.list.name+' '+R.round.title).replace(/[^\u0e00-\u0e7fA-Za-z0-9 ._-]/g,'')+'.xlsx')}catch(e){alertBox(e.message)}finally{busy()}}
+
+/* ================= ผู้ใช้ ================= */
+let U=[];
+async function loadUsers(){U=await call('users');V={page:'users'};draw()}
+function usersPage(){const n=V.news;return'<main><div class="row sp"><h1>ผู้ใช้</h1><div class="row">'+(GAS?'':'<button class="btn" data-a="shareLink">ลิงก์สำหรับผู้นับ</button>')+'<label class="btn p">นำเข้ารายชื่อจาก Excel<input type="file" id="ufile" hidden accept=".xls,.xlsx,.csv"></label><button class="btn" data-a="addUser">เพิ่มทีละคน</button></div></div>'+
+  (n?'<div class="note g"><strong>สร้างบัญชีแล้ว '+n.added.length+' คน</strong>'+(n.skipped.length?' ข้ามคนที่มีอยู่แล้ว '+n.skipped.length+' คน':'')+'<br>รหัสตั้งต้นคือ <strong>'+h(n.pw)+'</strong> แต่ละคนต้องตั้งรหัสใหม่เมื่อเข้าครั้งแรก</div>':'')+
+  '<div class="tw"><table><thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>บัญชี</th><th></th></tr></thead><tbody>'+U.map(u=>'<tr><td>'+h(u.name)+'</td><td>'+h(u.position)+(u.exec?'<div class="sm mute">'+h(u.exec)+'</div>':'')+'</td><td>'+(u.role==='admin'?'ผู้ดูแลระบบ':'ผู้ใช้')+'</td><td>'+(u.active?(u.mustChange?'ยังไม่ได้ตั้งรหัส':'ใช้งาน'):'ปิดอยู่')+'</td><td><button class="btn s" data-a="userMenu" data-v="'+u.id+'">จัดการ</button></td></tr>').join('')+'</tbody></table></div></main>'}
+async function importUsersFile(f){if(!f)return;let rows;busy('กำลังอ่านไฟล์…');
+  try{const{sheets}=await readXls(f);let best=null;sheets.forEach(s=>{const i=s.g.findIndex(r=>r.some(c=>/^ชื่อ/.test(String(c).trim())));if(i<0)return;if(best)return;const c=s.g[i].map(x=>String(x).trim()),m={n:c.findIndex(x=>/^ชื่อ/.test(x)),p:c.findIndex(x=>x==='ตำแหน่ง'),e:c.findIndex(x=>/บริหาร/.test(x))};best={rows:s.g.slice(i+1).map(r=>({name:String(r[m.n]||'').replace(/\s+/g,' ').trim(),position:m.p<0?'':String(r[m.p]||'').trim(),exec:m.e<0?'':String(r[m.e]||'').trim()})).filter(x=>x.name)}});if(!best||!best.rows.length)throw new Error('ไม่พบคอลัมน์ “ชื่อ” ในไฟล์นี้');rows=best.rows}
+  catch(e){busy();return alertBox(e.message)}busy();
+  if(!await dialog('<h2>พบรายชื่อ '+rows.length+' คน</h2><div class="tw" style="max-height:50vh;overflow:auto"><table><thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>ตำแหน่งบริหาร</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+h(r.name)+'</td><td>'+h(r.position)+'</td><td>'+h(r.exec)+'</td></tr>').join('')+'</tbody></table></div><p class="sm mute">คนที่มีบัญชีอยู่แล้วจะถูกข้าม</p>'+foot('ยืนยันสร้างบัญชี'),{wide:1}))return;
+  const r=await call('importUsers',{rows},'กำลังสร้างบัญชี…');U=await call('users');V={page:'users',news:r};draw()}
+
+/* ================= กดค้างไมค์: หายาจากชื่อที่พูด แล้วกรอก "จำนวน" ลงชั้นที่เลือก ================= */
+/* แปลงชื่อไทยและอังกฤษเป็นรหัสเสียงชุดเดียวกัน (ตัวใหญ่ = พยัญชนะ, ตัวเล็ก = สระ) */
+const THC={};[['K','กขฃคฅฆ'],['N','งนณ'],['C','จฉชฌ'],['S','ซสศษ'],['Y','ญย'],['D','ดฎ'],['T','ตฏทธฐถฑฒ'],['B','บ'],['P','ปพผภ'],['F','ฟฝ'],['M','ม'],['R','ร'],['L','ลฬ'],['W','ว'],['H','หฮ']].forEach(([k,s])=>[...s].forEach(c=>THC[c]=k));
+function phonTh(s){
+  s=s.replace(/ํา/g,'ำ').replace(/([ดตทซสคกบปพฟ])์/g,'$1').replace(/[ก-ฮ][ิุ]?์/g,'').replace(/ีย/g,'ี').replace(/ัว/g,'ุ').replace(/รร/g,'ั').replace(/[็่้๊๋ๆฯ]/g,'').replace(/([เแโไใ])([ก-ฮ])/g,'$2$1').replace(/ห(?=[งญนมยรลว])/g,'');
+  let o='';for(const c of s)o+=THC[c]||({'ะ':'a','า':'a','ั':'a','ำ':'aM','ิ':'i','ี':'i','ึ':'u','ื':'u','ุ':'u','ู':'u','เ':'e','แ':'e','โ':'o','ไ':'i','ใ':'i','อ':'o'}[c]||'');
+  return o.replace(/(^|[aiueo])o(?=[aiueo])/g,'$1').replace(/([A-Z])\1/g,'$1')}
+function phonEn(s){
+  s=s.toLowerCase().replace(/[^a-z]/g,'').replace(/([a-z])\1/g,'$1');
+  return s.replace(/^x/,'S').replace(/^ps/,'S').replace(/tion/g,'CaN').replace(/ph/g,'F').replace(/sch|sh/g,'C').replace(/ch(?=[lr])/g,'K').replace(/ch/g,'C').replace(/th/g,'T').replace(/rh/g,'R').replace(/ck|qu?/g,'K').replace(/ng(?![aeiou])/g,'N').replace(/sc(?=[eiy])/g,'S').replace(/c(?=[eiy])/g,'S').replace(/g(?=[eiy])/g,'C')
+    .replace(/r(?=[^aeiouy]|$)/g,'').replace(/x/g,'KS').replace(/^y/,'Y').replace(/e$/,'').replace(/[aeiouy]+/g,m=>m[0]==='y'?'i':m[0])
+    .replace(/[a-z]/g,c=>({c:'K',g:'K',j:'C',z:'S',v:'W'}[c]||('aeiou'.includes(c)?c:c.toUpperCase())))}
+const phon=s=>(String(s).match(/[ก-๎]+|[a-zA-Z]+/g)||[]).map(w=>/[a-z]/i.test(w)?phonEn(w):phonTh(w)).join('');
+const NEAR={};'DT.3 BP.3 KC.5 CS.4 CT.5 CD.6 LR.3 NM.5 FP.5 FW.4 BW.4 ST.6 NL.6 CY.4 KT.7 DS.7 LN.6 BM.7'.split(' ').forEach(x=>{NEAR[x[0]+x[1]]=NEAR[x[1]+x[0]]=+x.slice(2)});
+const isV=c=>c>='a',drop=c=>isV(c)?.12:'HYWR'.includes(c)?.5:1,cons=s=>s.replace(/[a-z]/g,'').length;
+function phonDist(a,b){let p=[0];for(let j=0;j<b.length;j++)p.push(p[j]+drop(b[j]));
+  for(let i=0;i<a.length;i++){const q=[p[0]+drop(a[i])];for(let j=0;j<b.length;j++){const x=a[i],y=b[j],s=x===y?0:isV(x)&&isV(y)?.12:isV(x)||isV(y)?1.2:NEAR[x+y]||1;q.push(Math.min(p[j]+s,p[j+1]+drop(x),q[j]+drop(y)))}p=q}return p[b.length]}
+/* ต้นคำไม่ตรงกันมักเป็นยาคนละตัว เช่น ซิมวา/อะทอร์วาสแตติน จึงหักคะแนนเพิ่ม */
+const leadGap=(a,b)=>isV(a)&&isV(b)||a===b||NEAR[a+b]<=.5?0:.15;
+const phonSim=(a,b)=>{const n=Math.max(cons(a),cons(b));return n?Math.max(0,1-phonDist(a,b)/n-leadGap(a[0],b[0])):0};
+/* คำในชื่อยาที่ไม่ใช้เทียบเสียง */
+const SKIPW=/^(mg|mcg|gm?|ml|iu|tabs?|cabs?|caps?|capsules?|ectab|sachet|tube|retard|hcl|dihcl|odt|xl|sr|cr|er|mr|t|m|b|gpo|stada|sodium|hydrate|inj|syr|susp)$/i;
+const KEYS=new Map;
+function keysOf(name){let k=KEYS.get(name);if(k)return k;
+  const nm=String(name).replace(/(ไม่?ใช้?|ตัดออก|เลิกนำ|เลิกใช้?).*$/,'').replace(/\d+\s*t\/tube/i,''),w=(nm.match(/[ก-๎]+|[a-zA-Z]+/g)||[]).filter(x=>x.length>2&&!SKIPW.test(x)),set=new Set;
+  w.forEach((x,i)=>{for(let j=i+1;j<=Math.min(w.length,i+3);j++){const c=phon(w.slice(i,j).join(' '));if(cons(c)>1)set.add(c)}});
+  k={w:[...set],n:(nm.match(/\d+(\.\d+)?/g)||[]).map(Number)};KEYS.set(name,k);return k}
+
+/* ---------- เข้าใจคำพูด ---------- */
+const NUMW=Object.keys(TW).concat(Object.keys(TU)).join('|'),UNITW='เม็ด|แคปซูล|ซอง|หลอด|กล่อง|แผง|ขวด|ชิ้น|อัน|ถุง|ไวอัล|แอมป์|ครับ|ค่ะ|คะ|นะ';
+function spokenQty(s){s=s.replace(/ชิ้น|อัน|ถุง|ไวอัล|แอมป์|เท่ากับ/g,' ').trim();if(!s)return null;
+  const m=s.match(/^(.+?)\s*จุด\s*(.+)$/);if(m){const a=thaiNum(m[1]),d=(m[2].match(new RegExp('\\d|'+Object.keys(TW).join('|'),'g'))||[]).map(x=>x in TW?TW[x]:x).join('');return a==null||thaiNum(m[2])==null||!d?null:+(a+'.'+d)}
+  return voiceQty(s)}
+const cleanSay=t=>String(t).normalize('NFC').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).replace(/ํา/g,'ำ').replace(/จำนวณ/g,'จำนวน').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s+/g,' ').trim();
+/* คืนรายการคำสั่งตามลำดับที่พูด เช่น "แอมโลดิปีน 10 ชั้น 2 จำนวน 490" */
+function parseVoice(text){
+  const s=cleanSay(text),out=[];if(!s)return out;
+  if(/^(ลบ|ล้าง)(ยอด|ค่า|ช่องนี้)?$/.test(s))return[{t:'clear'}];if(/^(ยกเลิก|เลิกทำ)$/.test(s))return[{t:'undo'}];
+  const re=/(จำนวน)|ชั้น\s*(?:ที่\s*)?(?:([123])(?![\d.])|(หนึ่ง|สอง|สาม)(?!\s*(?:สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน)))|(โรบอท|โรบ็อต|โรบอต|โรบ็อท|หุ่นยนต์|robot|ตู้)|(ถัด\s*ไป|ต่อ\s*ไป)|(ก่อน\s*หน้า|ย้อน\s*กลับ)/gi;
+  let qty=false,pos=0,m;
+  const text1=x=>{x=x.trim();if(!x)return;
+    if(!qty){const n=x.match(/^(?:ลำดับ|รายการ|ข้อ|เบอร์|เลข)(?:\s*ที่)?\s*(.+)$/),v=n&&spokenQty(n[1]);if(v)out.push({t:'seq',v});else{const b=spokenQty(x);out.push(b==null?{t:'name',v:x}:{t:'num',v:b})}return}
+    qty=false;let v=spokenQty(x);if(v!=null){out.push({t:'qty',v});return}
+    const h1=x.match(new RegExp('^(?:\\d+(?:\\.\\d+)?|'+NUMW+'|เดียว|บวก|คูณ|จุด|'+UNITW+'|[\\s+*×])+'));v=h1&&spokenQty(h1[0]);
+    if(v==null)out.push({t:'bad',v:x});else out.push({t:'qty',v},{t:'name',v:x.slice(h1[0].length).trim(),after:true})};
+  while(m=re.exec(s)){text1(s.slice(pos,m.index));pos=re.lastIndex;
+    if(m[1])qty=true;else if(m[5]){out.push({t:'next'});qty=false}else if(m[6]){out.push({t:'prev'});qty=false}
+    else out.push({t:'floor',v:m[4]?'robot':{1:'f1',2:'f2',3:'f3','หนึ่ง':'f1','สอง':'f2','สาม':'f3'}[m[2]||m[3]]})}
+  text1(s.slice(pos));if(qty)out.push({t:'bad',v:'จำนวน'});
+  /* "จำนวน 50 ชั้น 2" : ชั้นที่พูดปิดท้ายเป็นของยอดก่อนหน้า */
+  const n=out.length;if(n>1&&out[n-1].t==='floor'&&out[n-2].t==='qty'&&out.filter(x=>x.t==='floor').length===1)out.splice(n-2,0,out.pop());
+  return out}
+/* แยกความแรงท้ายชื่อ: "แอมโลดิปีน สิบ มิลลิกรัม" */
+function splitDrug(t){let s=t.replace(/มิลลิกรัม|ไมโครกรัม|มก\.?|กรัม|(\d)\s*(?:mcg|mg|gm|g)\b|แบบ|ยา(?=\s)|เม็ด|แคปซูล|ครับ|ค่ะ|คะ/gi,(m,d)=>(d||'')+' ').trim();
+  const nums=[],e=s.match(new RegExp('((?:\\s*(?:'+NUMW+'|เดียว|จุด|\\d+(?:\\.\\d+)?))+)$')),v=e&&e.index>0?spokenQty(e[1]):null;
+  if(v!=null){nums.push(v);s=s.slice(0,e.index)}
+  s=s.replace(/\d+(\.\d+)?/g,x=>{nums.push(+x);return' '}).trim();return{s,nums}}
+const alias=()=>{try{return JSON.parse(localStorage.getItem('say_alias'))||{}}catch(e){return{}}};
+function matchDrug(t,rows){
+  const{s,nums}=splitDrug(t);let code=phon(s);if(cons(code)<2)return{best:null,opts:[]};
+  const al=alias()[code];if(al&&al.n>1)code=al.k;
+  const res=rows.filter(r=>r.status!=='ซ่อน').map(r=>{const k=keysOf(r.name);let sc=0,key='';k.w.forEach(w=>{const x=phonSim(code,w);if(x>sc){sc=x;key=w}});return{r,sc,key,ok:nums.every(n=>k.n.includes(n)),g:gray(r)}}).filter(x=>x.sc>=.58).sort((a,b)=>b.sc-a.sc);
+  if(!res.length)return{best:null,opts:[],code};
+  const near=res.filter(x=>x.sc>=res[0].sc-.12);let pool=near.filter(x=>x.ok);const noStr=!pool.length;if(noStr)pool=near.concat(res.filter(x=>x.ok&&!near.includes(x)));
+  const live=pool.filter(x=>!x.g);if(live.length)pool=live;
+  const sure=!noStr&&pool.length===1&&pool[0].sc>=.8;
+  return{best:sure?pool[0].r:null,opts:pool.slice(0,6),noStr,code,nums}}
+
+/* ---------- แถบพูดด้านล่าง ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,inGas=!!(window.google&&google.script)&&!window.__demo;
+const VC={id:'',msg:'',cls:'',opts:[],wait:[],undo:null,rec:null,hold:false,latch:false,live:'',ready:false,starting:false,base:'',from:'',alts:[]};
+const micOk=()=>!!SR&&!inGas&&window.isSecureContext;
+const curRow=()=>R&&R.rows.find(r=>r.itemId===VC.id);
+const say=(t,c)=>{VC.msg=t;VC.cls=c||''};
+if(SR&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(p=>{const f=()=>{VC.ready=p.state==='granted'};f();p.onchange=f}).catch(()=>{});
+function dockOn(){return V.page==='round'&&R&&isOpen()}
+function drawDock(){
+  const d=$('#dock'),on=dockOn();document.body.classList.toggle('hasdock',on);
+  if(!on){if(VC.hold||VC.latch)micCancel();d.innerHTML='';return}
+  if(!$('#mic'))d.innerHTML='<div class="dk"><div id="dkf"></div><div id="dkc"></div><div id="dkm" aria-live="polite"></div><button type="button" id="mic" '+(micOk()?'':'hidden')+'><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.5-3a5.5 5.5 0 0 1-11 0H4.8a7.2 7.2 0 0 0 6.3 7.1V22h1.8v-2.9a7.2 7.2 0 0 0 6.3-7.1Z"/></svg><span></span></button></div>';
+  $('#dkf').innerHTML='<div class="dkf"><span class="sm">กำลังนับ</span><div class="seg fl">'+FL.map(([k,n,c])=>'<button type="button" class="'+c+'" data-a="dfloor" data-v="'+k+'" aria-pressed="'+(F.floor===k)+'">'+n+'</button>').join('')+'</div></div>';
+  const r=curRow(),f=F.floor,busyIn=document.activeElement&&document.activeElement.id==='dq';
+  if(!busyIn)$('#dkc').innerHTML=r?'<div class="dkc"><button type="button" class="dkn" data-a="panel" data-v="'+r.itemId+'"><strong>'+r.seq+'. '+h(r.name)+'</strong><span class="mute sm">'+h(r.loc||'ไม่ระบุที่อยู่')+'</span></button>'+(f?'<label class="'+FL.find(x=>x[0]===f)[2]+'"><span class="sm">'+FN[f]+'</span><input type="text" id="dq" inputmode="tel" autocomplete="off" aria-label="จำนวน '+FN[f]+'" placeholder="จำนวน" value="'+fmt(r[f])+'"></label>':'')+'</div>':'';
+  const live=VC.hold||VC.latch;
+  $('#dkm').innerHTML=live?'<p class="dkl">'+(VC.live?'“'+h(VC.live)+'”':VC.starting?'กำลังเปิดไมค์…':'พูดได้เลย')+'</p>':
+    (VC.msg?'<p class="'+VC.cls+'">'+VC.msg+(VC.undo&&VC.cls==='ok'?' <button type="button" class="btn s" data-a="vundo">เลิกทำ</button>':'')+'</p>':'<p class="mute sm">'+(!micOk()?micWhy():!f?'เลือกชั้นที่กำลังนับก่อน':'พูดชื่อยา เช่น “แอมโลดิปีน 10” แล้วพูด “จำนวน 490” จะพูดรวดเดียวก็ได้')+'</p>')+
+    (VC.opts.length?'<div class="dko">'+VC.opts.map((o,i)=>'<button type="button" data-a="vpick" data-v="'+i+'">'+h(o.label)+'</button>').join('')+'</div>':'');
+  const b=$('#mic');b.classList.toggle('on',live&&!VC.starting);b.classList.toggle('wait',live&&VC.starting);$('span',b).textContent=live?(VC.latch?'แตะเพื่อหยุดฟัง':VC.starting?'รอสักครู่…':'กำลังฟัง ปล่อยเมื่อพูดจบ'):VC.ready?'กดค้างแล้วพูด':'แตะเพื่ออนุญาตไมค์'}
+const micWhy=()=>inGas?'หน้านี้ใช้ไมค์ไม่ได้เพราะ Google ปิดกั้น ให้เปิดจากลิงก์ GitHub ของระบบ หรือแตะชื่อยาเพื่อกรอกเอง':'เบราว์เซอร์นี้แปลงเสียงเป็นข้อความไม่ได้ ให้เปิดด้วย Chrome (Android) หรือ Safari (iPhone) หรือแตะชื่อยาเพื่อกรอกเอง';
+function select(id,quiet){VC.id=id;const r=curRow();if(!r)return;
+  if(!visible().includes(r)){F.q='';F.flt='all';if(gray(r))F.noGray=false;draw()}
+  markCur();const e=$('#rows [data-id="'+id+'"],#rows .cd[data-v="'+id+'"]');if(e)e.scrollIntoView({block:'center',behavior:quiet?'auto':'smooth'})}
+function markCur(){$$('#rows .cur').forEach(x=>x.classList.remove('cur'));if(VC.id){const e=$('#rows [data-id="'+VC.id+'"],#rows .cd[data-v="'+VC.id+'"]');if(e)e.classList.add('cur')}}
+function putQty(v,via){const r=curRow(),k=F.floor,old=r[k];VC.undo={id:r.itemId,k,old,round:R.round.id};setVal(r,k,v,via);if(!wide())drawRows();
+  const away=!r.places.includes(FL.find(f=>f[0]===k)[3]);
+  say('บันทึก '+FN[k]+' = <strong>'+fmt(v)+'</strong>'+(old!==''&&old!==v?' (แทนยอดเดิม '+fmt(old)+')':'')+(away?' <span class="bad">ปกติยานี้ไม่มีที่จุดนี้</span>':''),'ok')}
+function moveCur(n){const a=visible().filter(r=>!gray(r)||r.itemId===VC.id),i=a.findIndex(r=>r.itemId===VC.id),t=i<0?a[0]:a[i+n];if(!t){say('ไม่มีรายการ'+(n>0?'ถัดไป':'ก่อนหน้า')+'แล้ว','bad');return false}select(t.itemId);say('');return true}
+/* ทำตามคำสั่งทีละข้อ ถ้าข้อใดไม่แน่ใจจะหยุดรอให้เลือก ไม่กรอกยอดลงยาตัวเดิมโดยเดา */
+function runVoice(acts,alts){VC.opts=[];VC.wait=[];VC.undo=null;say('');
+  for(let i=0;i<acts.length;i++){const a=acts[i],rest=acts.slice(i+1);
+    if(a.t==='name'){let m=matchDrug(a.v,R.rows);if(!m.best&&alts&&acts.filter(x=>x.t==='name').length===1)for(const x of alts){const n=parseVoice(x).filter(y=>y.t==='name');if(n.length!==1)continue;const m2=matchDrug(n[0].v,R.rows);if(m2.best){m=m2;break}if(!m.opts.length)m=m2}
+      if(m.best){select(m.best.itemId);say('');continue}
+      if(!m.opts.length){say('ไม่พบยา “'+h(a.v)+'” ในคลังนี้ ยังไม่ได้กรอกยอด','bad');break}
+      VC.wait=rest;VC.opts=m.opts.map(o=>({label:o.r.seq+'. '+o.r.name,id:o.r.itemId,code:m.code,key:o.key,sc:o.sc}));
+      say((m.noStr?'ไม่พบความแรง '+m.nums.join(', ')+' ของชื่อนี้ ':'')+'ได้ยิน “'+h(a.v)+'” เลือกยาที่ต้องการ','ask');break}
+    if(a.t==='seq'){const r=R.rows.find(x=>x.seq===a.v&&x.status!=='ซ่อน');if(!r){say('ไม่พบลำดับที่ '+a.v,'bad');break}select(r.itemId);say('');continue}
+    if(a.t==='floor'){F.floor=a.v;draw();markCur();say('กำลังนับ'+(a.v==='robot'?'ตู้ ':' ')+FN[a.v]);continue}
+    if(a.t==='num'){const r=R.rows.find(x=>x.seq===a.v&&x.status!=='ซ่อน');VC.wait=rest;
+      if(curRow())VC.opts.push({label:'จำนวน '+fmt(a.v),act:{t:'qty',v:a.v}});if(r)VC.opts.push({label:'ไปลำดับที่ '+a.v,act:{t:'seq',v:a.v}});
+      say('ได้ยินแค่ตัวเลข '+fmt(a.v)+(VC.opts.length?' หมายถึงอะไร':' ให้พูดชื่อยาก่อน'),'ask');break}
+    if(a.t==='bad'){say(a.v==='จำนวน'?'ไม่ได้ยินตัวเลขหลังคำว่า “จำนวน” ลองใหม่อีกครั้ง':'ฟังจำนวนไม่ชัด: “'+h(a.v)+'” ยังไม่ได้กรอก','bad');break}
+    if(a.t==='undo'){if(VC.last)undoVoice();else say('ไม่มีอะไรให้เลิกทำ','bad');break}
+    if(a.t==='next'||a.t==='prev'){if(!moveCur(a.t==='next'?1:-1))break;continue}
+    if(!curRow()){say('ยังไม่ได้เลือกยา พูดชื่อยาก่อน','bad');break}
+    if(!F.floor){VC.wait=acts.slice(i);say('ได้ยิน'+(a.t==='qty'?'จำนวน '+fmt(a.v):'คำสั่งลบ')+' เลือกชั้นที่กำลังนับก่อน','ask');break}
+    if(a.t==='clear'){putQty('','เสียง');say('ล้าง '+FN[F.floor]+' แล้ว','ok')}
+    if(a.t==='qty'){if(a.v>9999999){say('จำนวนมากผิดปกติ: '+fmt(a.v)+' ยังไม่ได้กรอก','bad');break}putQty(a.v,'เสียง')}
+    VC.last=VC.undo}
+  drawDock()}
+function undoVoice(){const u=VC.last;if(!u||u.round!==R.round.id)return;VC.id=u.id;F.floor=u.k;const r=curRow();VC.last=VC.undo=null;if(r){setVal(r,u.k,u.old,'เลิกทำ');draw();select(u.id,true);say('เลิกทำแล้ว '+FN[u.k]+(u.old===''?' ว่าง':' = '+fmt(u.old)))}drawDock()}
+
+/* ---------- ไมค์ ---------- */
+/* Android ส่งข้อความสะสมซ้ำทุกท่อน จึงแทนที่แทนการต่อ เมื่อท่อนใหม่ขึ้นต้นด้วยของเดิม */
+function joinResults(res){let a='';for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;a=a&&t.startsWith(a)?t:(a+' '+t).trim()}return a}
+const join2=(a,b)=>(a+' '+b).trim();
+function micStart(latch){
+  if(VC.rec){try{VC.rec.abort()}catch(e){}}
+  VC.from=VC.id;VC.base='';VC.live='';VC.alts=[];VC.err='';VC.hold=!latch;VC.latch=!!latch;VC.opts=[];VC.wait=[];recOnce();drawDock()}
+function recOnce(){const rec=VC.rec=new SR;let txt='';VC.starting=true;rec.lang='th-TH';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+  const mine=()=>VC.rec===rec;
+  rec.onaudiostart=rec.onstart=()=>{if(!mine())return;if(VC.starting&&navigator.vibrate)navigator.vibrate(25);VC.starting=false;VC.t0=Date.now();drawDock()};
+  rec.onresult=e=>{if(!mine())return;txt=joinResults(e.results);VC.live=join2(VC.base,txt);VC.alts=e.results.length===1&&!VC.base?[...e.results[0]].slice(1).map(x=>x.transcript):[];
+    if(VC.hold||VC.latch){const a=parseVoice(VC.live)[0];if(a&&a.t==='name'){const m=matchDrug(a.v,R.rows);if(m.best&&m.best.itemId!==VC.id)select(m.best.itemId)}drawDock()}};
+  rec.onerror=e=>{if(mine()&&e.error!=='no-speech'&&e.error!=='aborted')VC.err=e.error};
+  rec.onend=()=>{if(!mine())return;VC.base=join2(VC.base,txt);
+    if(VC.hold&&!VC.err){recOnce();drawDock();return}             /* ยังกดค้างอยู่แต่เครื่องหยุดฟังเอง */
+    micDone()};
+  try{rec.start()}catch(e){VC.err='start';micDone()}}
+function micStop(){VC.hold=VC.latch=false;const rec=VC.rec;if(!rec)return;$('#mic').classList.remove('on');$('#mic span').textContent='กำลังประมวลผล…';
+  /* เผื่อเสียงท้ายคำ และเผื่อบางเครื่องไม่แจ้งว่าจบ */
+  setTimeout(()=>{if(VC.rec===rec)try{rec.stop()}catch(e){}},250);setTimeout(()=>{if(VC.rec===rec){VC.base=VC.live;micDone()}},3000)}
+function micCancel(){const r=VC.rec;VC.rec=null;VC.hold=VC.latch=false;if(r)try{r.abort()}catch(e){}}
+function micDone(){const t=VC.base||VC.live,err=VC.err;micCancel();if(!dockOn())return;VC.id=VC.from;markCur();
+  if(err&&!t){if(err==='not-allowed'||err==='service-not-allowed'){VC.ready=false;say('ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในการตั้งค่าเบราว์เซอร์ (iPhone ต้องเปิด “การป้อนตามคำบอก” ด้วย)','bad')}
+    else say(err==='network'?'แปลงเสียงไม่ได้เพราะอินเทอร์เน็ตมีปัญหา':err==='audio-capture'?'ไม่พบไมค์ หรือแอปอื่นใช้ไมค์อยู่':'เปิดไมค์ไม่สำเร็จ ลองแตะปุ่มหนึ่งครั้งแทนการกดค้าง','bad');drawDock();return}
+  if(!t){say('ไม่ได้ยินเสียง รอให้ปุ่มเปลี่ยนเป็นสีแดงก่อนแล้วค่อยพูด','bad');drawDock();return}
+  const acts=parseVoice(t);runVoice(acts,VC.alts);if(!VC.msg||VC.cls!=='ok'&&VC.cls!=='ask'&&VC.cls!=='bad')say(VC.msg||'ได้ยิน “'+h(t)+'”');drawDock()}
+async function micAllow(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());VC.ready=true;say('ไมค์พร้อมแล้ว กดปุ่มค้างไว้แล้วพูดได้เลย','ok')}catch(e){say('ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในการตั้งค่าเบราว์เซอร์','bad')}drawDock()}
+let downAt=0,downId=null;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#mic');if(!b||e.button)return;if(document.activeElement&&document.activeElement.id==='dq')document.activeElement.blur();
+  if(!VC.ready||VC.latch)return;downId=e.pointerId;downAt=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}micStart()});
+const micUp=e=>{if(downId==null||e.pointerId!==downId)return;downId=null;if(!VC.hold){if(e.type==='pointerup'&&VC.err&&VC.err!=='not-allowed'&&!VC.rec&&Date.now()-downAt<350)micStart(true);return}
+  if(e.type==='pointerup'&&Date.now()-downAt<350){VC.hold=false;VC.latch=true;if(!VC.rec)micStart(true);drawDock()}else micStop()};   /* แตะสั้น = เปิดฟังค้างไว้ */
+document.addEventListener('pointerup',micUp);document.addEventListener('pointercancel',micUp);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#mic'))e.preventDefault()});
+let latchClick=false;document.addEventListener('pointerdown',e=>{if(e.target.closest('#mic'))latchClick=VC.latch},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#mic'))return;if(!VC.ready){micAllow();return}if(e.detail===0){VC.latch?micStop():micStart(true);return}if(latchClick){latchClick=false;if(VC.latch)micStop()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VC.rec){micCancel();drawDock()}});
+SAY.mode=touch()&&(kbPref()?kbPref()!=='num':!micOk());
+
+/* ================= ปุ่มและช่องกรอก ================= */
+const item=id=>V.l.items.find(i=>i.id===id);
+async function patchItem(id,set){const r=await call('updateItem',{id,set},'กำลังบันทึก…');Object.assign(item(id),r);$('#lrows').innerHTML=listRows(V.l,listFind(V.l));selSync()}
+async function bulkGo(ids,status){const r=await call('bulkItems',{listId:V.l.id,ids,status},'กำลังบันทึก…'),q=V.q;V.l=await call('list',{id:V.l.id});V.sel=new Set;V.q=q;draw();selSync();toast((status==='ลบ'?'ลบแล้ว ':status==='พัก'?'ทำเป็นแถบเทาแล้ว ':status==='ซ่อน'?'พักไว้แล้ว ':'เปิดใช้แล้ว ')+r.n+' รายการ'+(r.kept?' (มียอดนับแล้ว '+r.kept+' รายการ เก็บไว้ในกลุ่มพัก)':''))}
+async function leaveRound(){if(V.page!=='round'||!Object.keys(P).length)return true;await flush();return!Object.keys(P).length||!!await confirmBox('ยังมียอดที่ไม่ได้บันทึก','<p>เชื่อมต่อระบบไม่ได้ ยอด '+Object.keys(P).length+' รายการเก็บไว้ในแท็บนี้ และจะส่งต่อเมื่อกลับมาเปิดรอบนี้</p>','ออกจากหน้านี้')}
+const A={
+  dfloor:v=>{F.floor=v;const w=VC.wait;draw();if(VC.id)select(VC.id,true);if(w.length&&!VC.opts.length)runVoice(w);else if(!VC.opts.length){say('');drawDock()}},
+  vpick:v=>{const o=VC.opts[v],w=VC.wait;if(!o)return;if(o.act)return runVoice([o.act].concat(w));
+    if(o.code&&o.key&&o.code!==o.key&&o.sc<.8){const a=alias(),x=a[o.code];a[o.code]=x&&x.k===o.key?{k:o.key,n:x.n+1}:{k:o.key,n:1};try{localStorage.setItem('say_alias',JSON.stringify(a))}catch(e){}}   /* เลือกซ้ำ 2 ครั้ง จึงจำว่าคำนี้คือยาตัวไหน */
+    select(o.id);runVoice(w)},
+  vundo:()=>undoVoice(),
+  conn:()=>{V={page:'conn'};draw()},
+  shareLink:async()=>{const u=location.href.split('#')[0]+'#s='+API.id;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}await dialog('<h2>ลิงก์สำหรับผู้นับ</h2><p>'+(ok?'คัดลอกแล้ว ส่งให้ผู้นับได้เลย':'คัดลอกลิงก์นี้ส่งให้ผู้นับ')+'</p><textarea rows="4" readonly>'+h(u)+'</textarea><p class="mute sm">ใครมีลิงก์นี้จะเห็นรายชื่อผู้ใช้ในหน้าเข้าสู่ระบบ ส่งเฉพาะคนในกลุ่มงาน</p>'+foot('ปิด',false))},
+  who:v=>{V.name=v;V.err='';draw();$('[name=pw]').focus()},whoClear:()=>{V.name='';V.err='';draw();$('#whoQ').focus()},
+  dlgCancel:()=>closeDlg(null),logout:async()=>{if(await leaveRound())logout()},
+  go:async v=>{if(!await leaveRound())return;v==='users'?loadUsers():loadHome()},pwPage:async()=>{if(!await leaveRound())return;V={page:'pw'};draw()},
+  tab:v=>{V.tab=v;draw()},openRound:v=>openRound(v),openList:async v=>{if(await leaveRound()){CUR=v;loadList(v)}},
+  newList:async()=>{const r=await dialog('<h2>สร้างคลังใหม่</h2><label class="f"><span>ชื่อคลัง</span><input type="text" name="n" required maxlength="80" placeholder="เช่น ยาเม็ด ตัว B"></label><label class="f"><span>ประเภทสินค้า</span><input type="text" name="t" maxlength="60" list="types" placeholder="เช่น ยาเม็ด"><datalist id="types"><option>ยาเม็ด<option>ยาน้ำ<option>ยาฉีด<option>ยาใช้ภายนอก<option>เวชภัณฑ์</datalist></label>'+foot('ถัดไป: นำเข้ารายการยา'),{read:f=>({n:f.n.value.trim(),t:f.t.value.trim()})});
+    if(!r)return;if(!r.n)return alertBox('ยังไม่ได้ตั้งชื่อคลัง');if(HOME.lists.some(l=>l.mine&&l.name===r.n))return alertBox('คุณมีคลังชื่อนี้อยู่แล้ว');startImport({mode:'items',name:r.n,type:r.t,existing:[],where:'คลังใหม่: '+r.n+(r.t?' ('+r.t+')':'')})},
+  addItems:()=>{const l=V.l;CUR=l.id;startImport({mode:'items',listId:l.id,existing:l.items.map(i=>i.name),takeHos:false,openRound:true,where:'เพิ่มเข้าคลัง: '+l.name})},
+  addOne:async()=>{const r=await dialog('<h2>เพิ่มรายการยา</h2><label class="f"><span>ชื่อยา</span><input type="text" name="n" required maxlength="200"></label><label class="f"><span>หน่วย</span><input type="text" name="u" maxlength="40"></label><label class="f"><span>ที่อยู่ยา</span><input type="text" name="l" maxlength="80"></label>'+foot('เพิ่มรายการ'),{read:f=>({name:f.n.value.trim(),unit:f.u.value,loc:f.l.value})});if(!r||!r.name)return;const x=await call('addItems',{listId:V.l.id,items:[r]});if(x.skipped.length)alertBox('มียาชื่อนี้ในคลังแล้ว');else loadList(V.l.id)},
+  editItem:async v=>{const i=item(v),r=await dialog('<h2>แก้รายการยา</h2><label class="f"><span>เลขลำดับ</span><input type="number" min="1" name="s" required value="'+i.seq+'"></label><label class="f"><span>ชื่อยา</span><input type="text" name="n" required value="'+h(i.name)+'"></label><label class="f"><span>หน่วย</span><input type="text" name="u" value="'+h(i.unit)+'"></label><label class="f"><span>ที่อยู่ยา</span><input type="text" name="l" value="'+h(i.loc)+'"></label>'+foot('บันทึก'),{read:f=>({seq:+f.s.value,name:f.n.value,unit:f.u.value,loc:f.l.value})});if(r)patchItem(v,r)},
+  place:(v,e)=>{const i=item(v),z=e.dataset.z;patchItem(v,{places:i.places.includes(z)?i.places.replace(z,''):i.places+z})},
+  delItem:async v=>{if(await confirmBox('ลบออกจากคลังนี้','<p>'+h(item(v).name)+'</p><p class="mute sm">ยอดในรอบนับที่ผ่านมายังอยู่</p>','ลบรายการ',true))bulkGo([v],'ลบ')},
+  selNone:()=>{SEL().clear();selSync()},
+  bulk:async v=>{const ids=[...SEL()],n=ids.length;if(v==='ลบ'){const nm=[...V.l.items].filter(i=>SEL().has(i.id)).sort((a,b)=>a.seq-b.seq);if(!await confirmBox('ลบ '+n+' รายการออกจากคลังนี้','<div class="tw" style="max-height:40vh;overflow:auto;padding:.4rem .7rem">'+nm.map(i=>i.seq+'. '+h(i.name)).join('<br>')+'</div><p class="mute sm">รายการที่นับไว้แล้วในรอบที่เปิดอยู่ ยอดจะยังเก็บไว้ในกลุ่ม “พัก” ส่วนรอบที่ปิดแล้วไม่เปลี่ยน</p>','ลบ '+n+' รายการ',true))return}await bulkGo(ids,v)},
+  editList:async()=>{const l=V.l,us=S.me.role==='admin'?(await call('users')).filter(u=>u.active):null;const r=await dialog('<h2>แก้ข้อมูลคลัง</h2><label class="f"><span>ชื่อคลัง</span><input type="text" name="n" required value="'+h(l.name)+'"></label><label class="f"><span>ประเภทสินค้า</span><input type="text" name="t" value="'+h(l.type)+'"></label>'+(us?'<label class="f"><span>ผู้ดูแล</span><select name="o">'+us.map(u=>'<option value="'+u.id+'" '+(u.id===l.ownerId?'selected':'')+'>'+h(u.name)+'</option>').join('')+'</select></label>':'')+foot('บันทึก'),{read:f=>Object.assign({id:l.id,name:f.n.value,type:f.t.value},us?{ownerId:f.o.value}:{})});if(r){await call('updateList',r);loadList(l.id)}},
+  archive:async()=>{if(await confirmBox('เลิกใช้คลังนี้','<p>'+h(V.l.name)+' จะไม่แสดงในระบบ แต่ข้อมูลและรอบนับยังอยู่ใน Google Sheet</p>','เลิกใช้คลัง',true)){await call('updateList',{id:V.l.id,archive:1});loadHome()}},
+  newRound:async v=>{const r=await dialog('<h2>เปิดรอบนับ</h2><label class="f"><span>ชื่อรอบ</span><input type="text" name="n" required value="'+h(monthTitle())+'"></label><label class="f"><span>วันที่นับ</span><input type="date" name="d" required value="'+today()+'"></label><label class="c"><input type="checkbox" name="b">ซ่อนยอด HOS จากคนอื่นที่มาช่วยนับ</label>'+foot('เปิดรอบ'),{read:f=>({title:f.n.value,date:f.d.value,blind:f.b.checked})});if(!r)return;const x=await call('createRound',Object.assign({listId:v},r),'กำลังเปิดรอบ…');await openRound(x.id);A.impHos()},
+  /* นำเข้า */
+  src:v=>{I.src=v;I.err='';I.rows=null;I.sheets=null;I.file='';draw()},stage:()=>doStage(),commit:()=>commit(),
+  copyPrompt:async()=>{try{await navigator.clipboard.writeText(GPROMPT);toast('คัดลอกคำสั่งแล้ว')}catch(e){dialog('<h2>คำสั่งสำหรับ Gemini</h2><textarea rows="7" readonly>'+h(GPROMPT)+'</textarea>'+foot('ปิด',false));$('#dlg textarea').select()}},
+  readPaste:()=>{I.paste=$('#paste').value;I.rows=null;try{took(readPaste(I.paste),'')}catch(e){I.err=e.message}draw()},
+  impBack:()=>{if(I.staged){I.staged=null;draw();return}const x=I;I=null;x.roundId?openRound(x.roundId):x.listId?loadList(x.listId):loadHome()},
+  impHos:async()=>{if(await leaveRound())startImport({mode:'hos',roundId:R.round.id,target:R.rows,where:R.list.name+' · '+R.round.title})},
+  impCounts:async()=>{if(await leaveRound())startImport({mode:'counts',roundId:R.round.id,target:R.rows,where:R.list.name+' · '+R.round.title})},
+  /* นับ */
+  floor:v=>{F.floor=v;draw()},flt:v=>{F.flt=v;drawRows()},panel:v=>openPanel(v),
+  closePanel:async()=>{if(dirty()&&!await confirmBox('ยังไม่ได้บันทึกรายการนี้','<p>ปิดโดยไม่บันทึกยอดที่เพิ่งกรอกใช่ไหม</p>','ปิดโดยไม่บันทึก',true))return;closePanel()},
+  pPrev:()=>{if(isOpen()&&badMsg())return;if(!isOpen()||commitPanel())step(-1)},pNext:()=>step(1),
+  hide:async()=>{const r=PANEL.r,v=r.status==='ซ่อน'?'ใช้':'ซ่อน';if(dirty()&&!commitPanel())return;await flush();if(saving||Object.keys(P).length)return alertBox('ยังบันทึกยอดไม่เสร็จ รอสักครู่แล้วกดใหม่');
+    if(v==='ซ่อน'&&!await confirmBox('พักรายการนี้','<p>'+r.seq+'. '+h(r.name)+'</p><p class="mute sm">จะไม่แสดงในหน้านับและใบนับของทุกคน เรียกกลับได้จากปุ่ม “พัก” ด้านบนรายการ</p>','พักรายการนี้'))return;
+    await call('bulkItems',{listId:R.list.id,ids:[r.itemId],status:v==='ใช้'&&isRest(r.name)&&!r.hos?'พัก':v},'กำลังบันทึก…');PANEL=null;$('#panel').innerHTML='';R=await call('round',{id:R.round.id});if(v==='ใช้')F.flt='all';draw();toast(v==='ซ่อน'?'พักรายการแล้ว':'นำกลับมาแสดงแล้ว')},
+  zero:()=>{FL.forEach(([k,,,z])=>{if(PANEL.r.places.includes(z)&&PANEL.d[k].trim()==='')PANEL.d[k]='0'});drawPanel()},
+  pick:v=>pickField(v),wipe:v=>{PANEL.d[v]='';delete PANEL.bad[v];if(SAY.act===v||SAY.on)PANEL.act=v;PANEL.heard='';sayStart();drawPanel()},
+  kb:v=>{SAY.mode=v==='say';SAY.on=false;try{localStorage.setItem('kb',v)}catch(e){}$('#say').value='';sayStart();drawPanel(v!=='say')},
+  printMenu:async()=>{const r=await dialog('<h2>พิมพ์</h2><p class="mute sm">พิมพ์ตามรายการและลำดับที่แสดงอยู่ '+visible().length+' รายการ</p><label class="c"><input type="radio" name="k" value="sheet" checked>ใบนับเปล่า สำหรับจดมือ</label><label class="c"><input type="radio" name="k" value="report">รายงานผลการนับ</label><label class="c"><input type="checkbox" name="h">ไม่พิมพ์ยอด HOS</label>'+foot('พิมพ์'),{read:f=>({k:f.k.value,h:f.h.checked})});if(r)printRound(r.k,r.h||R.hidden)},
+  exportX:()=>exportX(),
+  hist:async()=>{const a=await call('history',{roundId:R.round.id});dialog('<h2>ประวัติการแก้ไข</h2><p class="mute sm">300 รายการล่าสุด ประวัติทั้งหมดอยู่ในแท็บ Log ของ Google Sheet</p><div class="tw" style="max-height:60vh;overflow:auto"><table><thead><tr><th>เวลา</th><th>ผู้ทำ</th><th>ยา</th><th>ช่อง</th><th class="num">เดิม</th><th class="num">ใหม่</th><th>วิธี</th></tr></thead><tbody>'+a.map(x=>'<tr><td>'+h(x.at)+'</td><td>'+h(x.user)+'</td><td>'+h(x.item)+'</td><td>'+h(FN[x.field]||x.action)+'</td><td class="num">'+h(x.old)+'</td><td class="num">'+h(x.new)+'</td><td>'+h(x.via)+'</td></tr>').join('')+'</tbody></table></div>'+foot('ปิด',false),{wide:1})},
+  closeR:async()=>{await flush();if(Object.keys(P).length||saving)return alertBox('ยังบันทึกยอดไม่ครบ รอสักครู่แล้วลองใหม่');const a=R.rows.filter(active),no=a.filter(r=>!calc(r).any).length,pt=a.filter(r=>{const c=calc(r);return c.any&&!c.full}).length,nh=a.filter(r=>r.hos==='').length;
+    if(await confirmBox('ปิดรอบนับ','<p>เมื่อปิดแล้วจะกรอกยอดเพิ่มไม่ได้ จนกว่าผู้ดูแลจะเปิดรอบอีกครั้ง</p>'+(no||pt||nh?'<div class="note">'+[no?'ยังไม่ได้นับเลย '+no+' รายการ':'',pt?'นับไม่ครบทุกจุด '+pt+' รายการ (ช่องว่างจะคิดเป็น 0)':'',nh?'ไม่มียอด HOS '+nh+' รายการ':''].filter(Boolean).join('<br>')+'</div>':'<p>นับครบทุกรายการแล้ว</p>'),'ปิดรอบ',!!(no||pt))){await call('closeRound',{id:R.round.id},'กำลังปิดรอบ…');openRound(R.round.id)}},
+  reopen:async()=>{if(await confirmBox('เปิดรอบอีกครั้ง','<p>ทุกคนจะกลับมาแก้ยอดในรอบนี้ได้</p>','เปิดรอบ')){await call('closeRound',{id:R.round.id,reopen:1});openRound(R.round.id)}},
+  /* ผู้ใช้ */
+  addUser:async()=>{const r=await dialog('<h2>เพิ่มผู้ใช้</h2><label class="f"><span>ชื่อ-นามสกุล</span><input type="text" name="n" required></label><label class="f"><span>ตำแหน่ง</span><input type="text" name="p"></label>'+foot('สร้างบัญชี'),{read:f=>({name:f.n.value.trim(),position:f.p.value.trim()})});if(!r||!r.name)return;const x=await call('importUsers',{rows:[r]});if(!x.added.length)return alertBox('มีบัญชีชื่อนี้แล้ว');U=await call('users');V={page:'users',news:x};draw()},
+  userMenu:async v=>{const u=U.find(x=>x.id===v),me=u.id===S.me.id;const r=await dialog('<h2>'+h(u.name)+'</h2><label class="c"><input type="radio" name="k" value="reset" checked>ตั้งรหัสผ่านชั่วคราวใหม่</label>'+(me?'':'<label class="c"><input type="radio" name="k" value="role">'+(u.role==='admin'?'ยกเลิกสิทธิ์ผู้ดูแลระบบ':'ให้เป็นผู้ดูแลระบบ')+'</label><label class="c"><input type="radio" name="k" value="active">'+(u.active?'ปิดบัญชี':'เปิดบัญชีอีกครั้ง')+'</label>')+foot('ยืนยัน'),{read:f=>f.k.value});if(!r)return;
+    const x=await call('updateUser',Object.assign({id:v},r==='reset'?{reset:1}:r==='role'?{role:u.role==='admin'?'user':'admin'}:{active:!u.active}));if(x.pw)await dialog('<h2>รหัสผ่านชั่วคราวของ '+h(u.name)+'</h2><p style="font-size:1.6rem;font-weight:700">'+x.pw+'</p><p class="mute sm">ต้องตั้งรหัสใหม่เมื่อเข้าครั้งแรก</p>'+foot('จดแล้ว',false));if(me)return logout('ตั้งรหัสใหม่แล้ว เข้าสู่ระบบด้วยรหัสชั่วคราว');loadUsers()}
+};
+const safe=async f=>{try{await f()}catch(e){if(!e.shown){busy();alertBox('เกิดข้อผิดพลาด: '+e.message);console.error(e)}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)safe(()=>A[b.dataset.a](b.dataset.v,b))});
+document.addEventListener('submit',e=>{const k=e.target.dataset.s;if(!k)return;e.preventDefault();const f=e.target;safe(async()=>{
+  if(k==='conn'){const id=execId(f.elements.u.value);if(!id){V={page:'conn',err:'ลิงก์ไม่ถูกต้อง ต้องเป็นลิงก์จาก Deploy ที่ลงท้ายด้วย /exec ไม่ใช่ /dev'};draw();return}busy('กำลังทดสอบการเชื่อมต่อ…');try{NAMES=await post(id,'names');API.id=id;V={page:'login'}}catch(x){V={page:'conn',err:x.message}}finally{busy()}draw();return}
+  if(k==='login'){const name=f.name.value||f.elements.name.value;busy('กำลังเข้าสู่ระบบ…');try{const r=await rpc('login',{name:f.elements.name.value,pw:f.elements.pw.value});S=r;store.set('sess',S)}catch(x){V={page:'login',err:x.message,name:f.elements.name.value};draw();return}finally{busy()}if(S.me.mustChange){V={page:'pw'};draw()}else await loadHome()}
+  if(k==='pw'){const g=f.elements;if(g.a.value!==g.b.value){V={page:'pw',err:'รหัสผ่านใหม่สองช่องไม่ตรงกัน'};draw();return}busy('กำลังบันทึก…');try{S=await rpc('changePw',{old:g.old.value,pw:g.a.value});store.set('sess',S)}catch(x){if(x.code==='LOGIN')return logout(x.message);V={page:'pw',err:x.message};draw();return}finally{busy()}toast('ตั้งรหัสผ่านใหม่แล้ว');await loadHome()}
+  if(k==='panel'){if(isOpen())saveNext()}})});
+document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(t.id==='say'){hear();return}if(t.id==='whoQ'){$('#whoL').innerHTML=whoList(t.value);return}
+  if(i==='q'){F.q=t.value;drawRows()}else if(i==='listQ'){V.q=t.value;$('#lrows').innerHTML=listRows(V.l,listFind(V.l));if(V.l.canEdit)selSync()}
+  else if(i){I[i]=t.value;if(i==='from'||i==='to')$('#rngInfo').innerHTML=rngInfo()}
+  if(t.dataset.p){PANEL.d[t.dataset.p]=t.value;if(t.dataset.p!=='note'){PANEL.via='คีย์';drawPSum()}}});
+let lastSel=null,shift=false;document.addEventListener('click',e=>{shift=e.shiftKey},true);
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
+  if(t.id==='dq'){const r=curRow(),v=evalQty(t.value);if(!r||!F.floor)return;if(typeof v==='number'&&isNaN(v)){toast('ใส่ได้เฉพาะตัวเลข หรือสูตรเช่น 10*100+45');t.value=fmt(r[F.floor]);return}if(v!==r[F.floor]){VC.opts=[];VC.wait=[];putQty(v,'คีย์');VC.last=VC.undo}return}
+  if(t.id==='selAll'){$$('#lrows [data-sel]').forEach(x=>t.checked?SEL().add(x.dataset.sel):SEL().delete(x.dataset.sel));selSync();return}
+  if(t.dataset.sel){const a=$$('#lrows [data-sel]'),i=a.indexOf(t),j=shift&&lastSel?a.findIndex(x=>x.dataset.sel===lastSel):i;a.slice(Math.min(i,j<0?i:j),Math.max(i,j)+1).forEach(x=>t.checked?SEL().add(x.dataset.sel):SEL().delete(x.dataset.sel));lastSel=t.dataset.sel;selSync();return}
+  if(t.id==='file')return void onFile(t.files[0]);if(t.id==='ufile')return void safe(()=>importUsersFile(t.files[0]));
+  if(c==='all'){I.all=!!t.value;draw()}else if(c==='takeHos'){I.takeHos=!!t.value;draw()}else if(c==='withLoc'||c==='reseq'||c==='blind'||c==='over')I[c]=t.checked;
+  else if(c==='sheet'){I.si=+t.value;I.map=guessCols(I.sheets[I.si].g);I.err='';setGrid();draw()}else if(c==='col'){I.map[t.dataset.k]=+t.value;I.mapOpen=true;const keep=I.rows;setGrid();if(!I.rows){I.rows=keep;}draw()}
+  else if(c==='status')safe(()=>patchItem(t.dataset.v,{status:t.value}));else if(c==='noGray'){F.noGray=t.checked;drawRows()}
+  else if(c==='pick'){I.staged[+t.dataset.n].on=t.checked;const n=I.staged.filter(x=>x.on).length;$('#onN').textContent=n;$('[data-a=commit]').disabled=!n}
+  else if(c==='sort'){F.sort=t.value;drawRows()}
+  if(t.dataset.f){const r=R.rows.find(x=>x.itemId===t.closest('tr').dataset.id),v=evalQty(t.value);if(typeof v==='number'&&isNaN(v)){toast('ใส่ได้เฉพาะตัวเลข หรือสูตรเช่น 10*100+45');t.value=fmt(r[t.dataset.f]);return}setVal(r,t.dataset.f,v,'คีย์');t.value=fmt(v)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='dq')t.select();if(t.dataset.f){t.select();const i=t.closest('tr').dataset.id;if(VC.id!==i){VC.id=i;VC.msg='';VC.opts=[];VC.wait=[];markCur();drawDock()}}if(t.id==='say'){SAY.on=true;return}const k=t.dataset.p;if(k&&k!=='note'&&PANEL){PANEL.act=k;$$('.pf').forEach(x=>x.classList.toggle('act',x.dataset.k===k))}});
+document.addEventListener('keydown',e=>{const t=e.target;
+  if(t.id==='whoQ'&&e.key==='Enter'){const b=$$('#whoL button');if(b.length===1){e.preventDefault();b[0].click()}return}
+  if(t.dataset&&t.dataset.f&&['Enter','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const tr=t.closest('tr'),n=e.key==='ArrowUp'?tr.previousElementSibling:tr.nextElementSibling;if(n)$('[data-f='+t.dataset.f+']',n).focus();else t.blur()}
+  else if(t.id==='dq'&&e.key==='Enter'){e.preventDefault();t.blur()}
+  else if(t.id==='say'&&e.key==='Enter'){e.preventDefault();sayEnter()}
+  else if(e.key==='Escape'){if($('#dlg').innerHTML)closeDlg(null);else if(PANEL)safe(A.closePanel)}});
+/* ระหว่างพูด แตะช่องหรือปุ่มในแผงนับแล้วโฟกัสต้องอยู่ที่ #say เดิม แป้นพิมพ์และไมค์จึงไม่ถูกปิด */
+document.addEventListener('mousedown',e=>{if(PANEL&&SAY.mode&&document.activeElement===$('#say')&&e.target.closest('#panel')&&!e.target.closest('input,summary'))e.preventDefault()});
+document.addEventListener('focusout',e=>{if(e.target.id==='dq')setTimeout(drawDock);if(e.target.id!=='say'||!PANEL)return;SAY.on=false;e.target.value='';sayStart();setTimeout(()=>{if(PANEL&&!SAY.on&&SAY.mode)drawPanel()},150)});
+let wasWide=wide();addEventListener('resize',()=>{if(wide()!==wasWide){wasWide=wide();if(V.page==='round')drawRows()}});
+addEventListener('beforeunload',e=>{if(Object.keys(P).length){e.preventDefault();e.returnValue=''}});
+async function boot(){
+  if(!GAS){const g=(location.hash.match(/[#&]s=([\w-]+)/)||[])[1],id=execId(g);
+    if(id){history.replaceState(null,'',location.pathname+location.search);if(!API.id||API.id===id||await confirmBox('เปลี่ยนหลังบ้านของระบบ','<p>ลิงก์นี้ชี้ไปหลังบ้านคนละชุดกับที่เครื่องนี้เคยใช้ เปลี่ยนเฉพาะเมื่อผู้ดูแลระบบแจ้ง</p>','เปลี่ยน',true)){if(API.id!==id){S={};store.set('sess',null)}API.id=id}}
+    if(!API.id){V={page:'conn'};draw();return}}
+  if(S.token&&S.me&&!S.me.mustChange){if(window.__demo&&__demo.round)return openRound(__demo.round);return loadHome()}
+  S=S.token&&S.me?S:{};V={page:S.token?'pw':'login'};draw()}
+safe(boot);
+</script>
+</body>
+</html>
