@@ -519,7 +519,7 @@ async function importUsersFile(f){if(!f)return;let rows;busy('กำลังอ
 /* แปลงชื่อไทยและอังกฤษเป็นรหัสเสียงชุดเดียวกัน (ตัวใหญ่ = พยัญชนะ, ตัวเล็ก = สระ) */
 const THC={};[['K','กขฃคฅฆ'],['N','งนณ'],['C','จฉชฌ'],['S','ซสศษ'],['Y','ญย'],['D','ดฎ'],['T','ตฏทธฐถฑฒ'],['B','บ'],['P','ปพผภ'],['F','ฟฝ'],['M','ม'],['R','ร'],['L','ลฬ'],['W','ว'],['H','หฮ']].forEach(([k,s])=>[...s].forEach(c=>THC[c]=k));
 function phonTh(s){
-  s=s.replace(/ํา/g,'ำ').replace(/([ดตทซสคกบปพฟ])์/g,'$1').replace(/[ก-ฮ][ิุ]?์/g,'').replace(/ีย/g,'ี').replace(/ัว/g,'ุ').replace(/รร/g,'ั').replace(/[็่้๊๋ๆฯ]/g,'').replace(/([เแโไใ])([ก-ฮ])/g,'$2$1').replace(/ห(?=[งญนมยรลว])/g,'');
+  s=s.replace(/ํา/g,'ำ').replace(/([ดตทซส])์/g,'$1').replace(/[ก-ฮ][ิุ]?์/g,'').replace(/ีย/g,'ี').replace(/ัว/g,'ุ').replace(/รร/g,'ั').replace(/[็่้๊๋ๆฯ]/g,'').replace(/([เแโไใ])([ก-ฮ])/g,'$2$1').replace(/ห(?=[งญนมยรลว])/g,'');
   let o='';for(const c of s)o+=THC[c]||({'ะ':'a','า':'a','ั':'a','ำ':'aM','ิ':'i','ี':'i','ึ':'u','ื':'u','ุ':'u','ู':'u','เ':'e','แ':'e','โ':'o','ไ':'i','ใ':'i','อ':'o'}[c]||'');
   return o.replace(/(^|[aiueo])o(?=[aiueo])/g,'$1').replace(/([A-Z])\1/g,'$1')}
 function phonEn(s){
@@ -528,13 +528,15 @@ function phonEn(s){
     .replace(/r(?=[^aeiouy]|$)/g,'').replace(/x/g,'KS').replace(/^y/,'Y').replace(/e$/,'').replace(/[aeiouy]+/g,m=>m[0]==='y'?'i':m[0])
     .replace(/[a-z]/g,c=>({c:'K',g:'K',j:'C',z:'S',v:'W'}[c]||('aeiou'.includes(c)?c:c.toUpperCase())))}
 const phon=s=>(String(s).match(/[ก-๎]+|[a-zA-Z]+/g)||[]).map(w=>/[a-z]/i.test(w)?phonEn(w):phonTh(w)).join('');
+/* a คือที่พูด, b คือชื่อเต็ม: pre = เทียบแค่ต้นชื่อ สำหรับคนพูดชื่อย่อ เช่น แอมโล */
 const NEAR={};'DT.3 BP.3 KC.5 CS.4 CT.5 CD.6 LR.3 NM.5 FP.5 FW.4 BW.4 ST.6 NL.6 CY.4 KT.7 DS.7 LN.6 BM.7'.split(' ').forEach(x=>{NEAR[x[0]+x[1]]=NEAR[x[1]+x[0]]=+x.slice(2)});
 const isV=c=>c>='a',drop=c=>isV(c)?.12:'HYWR'.includes(c)?.5:1,cons=s=>s.replace(/[a-z]/g,'').length;
-function phonDist(a,b){let p=[0];for(let j=0;j<b.length;j++)p.push(p[j]+drop(b[j]));
-  for(let i=0;i<a.length;i++){const q=[p[0]+drop(a[i])];for(let j=0;j<b.length;j++){const x=a[i],y=b[j],s=x===y?0:isV(x)&&isV(y)?.12:isV(x)||isV(y)?1.2:NEAR[x+y]||1;q.push(Math.min(p[j]+s,p[j+1]+drop(x),q[j]+drop(y)))}p=q}return p[b.length]}
+function phonDist(a,b,pre){let p=[0];for(let j=0;j<b.length;j++)p.push(p[j]+drop(b[j]));
+  for(let i=0;i<a.length;i++){const q=[p[0]+drop(a[i])];for(let j=0;j<b.length;j++){const x=a[i],y=b[j],s=x===y?0:isV(x)&&isV(y)?.12:isV(x)||isV(y)?1.2:NEAR[x+y]||1;q.push(Math.min(p[j]+s,p[j+1]+drop(x),q[j]+drop(y)))}p=q}return pre?Math.min(...p):p[b.length]}
 /* ต้นคำไม่ตรงกันมักเป็นยาคนละตัว เช่น ซิมวา/อะทอร์วาสแตติน จึงหักคะแนนเพิ่ม */
 const leadGap=(a,b)=>isV(a)&&isV(b)||a===b||NEAR[a+b]<=.5?0:.15;
 const phonSim=(a,b)=>{const n=Math.max(cons(a),cons(b));return n?Math.max(0,1-phonDist(a,b)/n-leadGap(a[0],b[0])):0};
+const preSim=(a,b)=>{const n=cons(a);return n<1||a.length<3||n>=cons(b)?0:Math.max(0,.97-phonDist(a,b,true)/n-leadGap(a[0],b[0]))};
 /* คำในชื่อยาที่ไม่ใช้เทียบเสียง */
 const SKIPW=/^(mg|mcg|gm?|ml|iu|tabs?|cabs?|caps?|capsules?|ectab|sachet|tube|retard|hcl|dihcl|odt|xl|sr|cr|er|mr|t|m|b|gpo|stada|sodium|hydrate|inj|syr|susp)$/i;
 const KEYS=new Map;
@@ -574,13 +576,15 @@ function splitDrug(t){let s=t.replace(/มิลลิกรัม|ไมโค�
   s=s.replace(/\d+(\.\d+)?/g,x=>{nums.push(+x);return' '}).trim();return{s,nums}}
 const alias=()=>{try{return JSON.parse(localStorage.getItem('say_alias'))||{}}catch(e){return{}}};
 function matchDrug(t,rows){
-  const{s,nums}=splitDrug(t);let code=phon(s);if(cons(code)<2)return{best:null,opts:[]};
+  const{s,nums}=splitDrug(t);let code=phon(s);if(cons(code)<2&&code.length<3)return{best:null,opts:[]};
   const al=alias()[code];if(al&&al.n>1)code=al.k;
-  const res=rows.filter(r=>r.status!=='ซ่อน').map(r=>{const k=keysOf(r.name);let sc=0,key='';k.w.forEach(w=>{const x=phonSim(code,w);if(x>sc){sc=x;key=w}});return{r,sc,key,ok:nums.every(n=>k.n.includes(n)),g:gray(r)}}).filter(x=>x.sc>=.58).sort((a,b)=>b.sc-a.sc);
-  if(!res.length)return{best:null,opts:[],code};
+  const all=rows.filter(r=>r.status!=='ซ่อน').map(r=>{const k=keysOf(r.name);let sc=0,key='',pre=false;k.w.forEach(w=>{const x=phonSim(code,w),y=preSim(code,w);if(x>sc){sc=x;key=w;pre=false}if(y>sc&&y>=.75){sc=y;key=w;pre=true}});return{r,sc,key,pre,ok:nums.every(n=>k.n.includes(n)),g:gray(r)}}).sort((a,b)=>b.sc-a.sc);
+  let res=all.filter(x=>x.sc>=.58);if(res.some(x=>!x.pre&&x.sc>=.85&&cons(x.key)>2))res=res.filter(x=>!x.pre);
+  if(!res.length)return{best:null,opts:all.filter(x=>x.sc>=.4&&!x.g).slice(0,3),far:true,code,nums};
   const near=res.filter(x=>x.sc>=res[0].sc-.12);let pool=near.filter(x=>x.ok);const noStr=!pool.length;if(noStr)pool=near.concat(res.filter(x=>x.ok&&!near.includes(x)));
-  const live=pool.filter(x=>!x.g);if(live.length)pool=live;
-  const sure=!noStr&&pool.length===1&&pool[0].sc>=.8;
+  const top=Math.max(...pool.map(x=>x.sc)),live=pool.filter(x=>!x.g&&x.sc>=top-.05);if(live.length)pool=live;
+  /* ชื่อย่อสั้นมากต้องมีความแรงตรงด้วย มิฉะนั้นให้แตะยืนยัน */
+  const sure=!noStr&&pool.length===1&&(!pool[0].pre||cons(code)>2||nums.length>0)&&pool[0].sc>=(cons(code)<2?.93:pool[0].pre?.88:.8);
   return{best:sure?pool[0].r:null,opts:pool.slice(0,6),noStr,code,nums}}
 
 /* ---------- แถบพูดด้านล่าง ---------- */
@@ -619,7 +623,7 @@ function runVoice(acts,alts){VC.opts=[];VC.wait=[];VC.undo=null;say('');
       if(m.best){select(m.best.itemId);say('');continue}
       if(!m.opts.length){say('ไม่พบยา “'+h(a.v)+'” ในคลังนี้ ยังไม่ได้กรอกยอด','bad');break}
       VC.wait=rest;VC.opts=m.opts.map(o=>({label:o.r.seq+'. '+o.r.name,id:o.r.itemId,code:m.code,key:o.key,sc:o.sc}));
-      say((m.noStr?'ไม่พบความแรง '+m.nums.join(', ')+' ของชื่อนี้ ':'')+'ได้ยิน “'+h(a.v)+'” เลือกยาที่ต้องการ','ask');break}
+      say(m.far?'ไม่พบชื่อ “'+h(a.v)+'” ใกล้เคียงที่สุดคือ':(m.noStr?'ไม่พบความแรง '+m.nums.join(', ')+' ของชื่อนี้ ':'')+'ได้ยิน “'+h(a.v)+'” เลือกยาที่ต้องการ','ask');break}
     if(a.t==='seq'){const r=R.rows.find(x=>x.seq===a.v&&x.status!=='ซ่อน');if(!r){say('ไม่พบลำดับที่ '+a.v,'bad');break}select(r.itemId);say('');continue}
     if(a.t==='floor'){F.floor=a.v;draw();markCur();say('กำลังนับ'+(a.v==='robot'?'ตู้ ':' ')+FN[a.v]);continue}
     if(a.t==='num'){const r=R.rows.find(x=>x.seq===a.v&&x.status!=='ซ่อน');VC.wait=rest;
@@ -640,39 +644,55 @@ function undoVoice(){const u=VC.last;if(!u||u.round!==R.round.id)return;VC.id=u.
 /* Android ส่งข้อความสะสมซ้ำทุกท่อน จึงแทนที่แทนการต่อ เมื่อท่อนใหม่ขึ้นต้นด้วยของเดิม */
 function joinResults(res){let a='';for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;a=a&&t.startsWith(a)?t:(a+' '+t).trim()}return a}
 const join2=(a,b)=>(a+' '+b).trim();
+/* Android ปฏิเสธเป็น not-allowed ได้ทั้งที่อนุญาตไมค์แล้ว เมื่อเปิดฟังถี่เกินไป (ERROR_TOO_MANY_REQUESTS)
+   จึงเว้นช่วงระหว่างรอบ รอรอบเก่าจบจริงก่อน และลองใหม่เองแบบทิ้งช่วง */
+let recAlive=null,recEnd=0;const REC_GAP=400,RETRY=[700,1500,2500];
 function micStart(latch){
-  if(VC.rec){try{VC.rec.abort()}catch(e){}}
-  VC.from=VC.id;VC.base='';VC.live='';VC.alts=[];VC.err='';VC.hold=!latch;VC.latch=!!latch;VC.opts=[];VC.wait=[];recOnce();drawDock()}
-function recOnce(){const rec=VC.rec=new SR;let txt='';VC.starting=true;rec.lang='th-TH';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+  clearTimeout(VC.timer);const old=VC.rec||recAlive;VC.rec=null;if(old)try{old.abort()}catch(e){}
+  VC.from=VC.id;VC.base='';VC.live='';VC.alts=[];VC.err='';VC.tries=0;VC.again=0;VC.hold=!latch;VC.latch=!!latch;VC.opts=[];VC.wait=[];VC.starting=true;recSoon(0);drawDock()}
+function recSoon(ms){VC.starting=true;clearTimeout(VC.timer);const t0=Date.now();
+  const go=()=>{if(!VC.hold&&!VC.latch)return;const left=Math.max(ms-(Date.now()-t0),recEnd+REC_GAP-Date.now());
+    if(left>0||recAlive&&Date.now()-t0<1500){VC.timer=setTimeout(go,Math.max(left,60));return}recOnce()};go()}
+function recOnce(){const rec=VC.rec=recAlive=new SR;let txt='',err='';VC.starting=true;rec.lang='th-TH';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
   const mine=()=>VC.rec===rec;
   rec.onaudiostart=rec.onstart=()=>{if(!mine())return;if(VC.starting&&navigator.vibrate)navigator.vibrate(25);VC.starting=false;VC.t0=Date.now();drawDock()};
   rec.onresult=e=>{if(!mine())return;txt=joinResults(e.results);VC.live=join2(VC.base,txt);VC.alts=e.results.length===1&&!VC.base?[...e.results[0]].slice(1).map(x=>x.transcript):[];
     if(VC.hold||VC.latch){const a=parseVoice(VC.live)[0];if(a&&a.t==='name'){const m=matchDrug(a.v,R.rows);if(m.best&&m.best.itemId!==VC.id)select(m.best.itemId)}drawDock()}};
-  rec.onerror=e=>{if(mine()&&e.error!=='no-speech'&&e.error!=='aborted')VC.err=e.error};
-  rec.onend=()=>{if(!mine())return;VC.base=join2(VC.base,txt);
-    if(VC.hold&&!VC.err){recOnce();drawDock();return}             /* ยังกดค้างอยู่แต่เครื่องหยุดฟังเอง */
+  rec.onerror=e=>{err=e.error};
+  rec.onend=()=>{if(recAlive===rec){recAlive=null;recEnd=Date.now()}if(!mine())return;VC.rec=null;VC.base=join2(VC.base,txt);
+    const soft=!err||err==='no-speech'||err==='aborted'||err==='no-match',on=VC.hold||VC.latch;
+    if(on&&!soft&&err!=='language-not-supported'&&VC.tries<RETRY.length){recSoon(RETRY[VC.tries++]);drawDock();return}
+    if(!soft)VC.err=err;
+    if(VC.hold&&soft&&VC.again++<6){recSoon(0);drawDock();return}             /* ยังกดค้างอยู่แต่เครื่องหยุดฟังเอง */
     micDone()};
-  try{rec.start()}catch(e){VC.err='start';micDone()}}
-function micStop(){VC.hold=VC.latch=false;const rec=VC.rec;if(!rec)return;$('#mic').classList.remove('on');$('#mic span').textContent='กำลังประมวลผล…';
+  try{rec.start()}catch(e){recAlive=null;VC.err='start';micDone()}}
+function micStop(){VC.hold=VC.latch=false;clearTimeout(VC.timer);const rec=VC.rec;if(!rec){micDone();return}$('#mic').classList.remove('on');$('#mic span').textContent='กำลังประมวลผล…';
   /* เผื่อเสียงท้ายคำ และเผื่อบางเครื่องไม่แจ้งว่าจบ */
   setTimeout(()=>{if(VC.rec===rec)try{rec.stop()}catch(e){}},250);setTimeout(()=>{if(VC.rec===rec){VC.base=VC.live;micDone()}},3000)}
-function micCancel(){const r=VC.rec;VC.rec=null;VC.hold=VC.latch=false;if(r)try{r.abort()}catch(e){}}
+function micCancel(){clearTimeout(VC.timer);const r=VC.rec;VC.rec=null;VC.hold=VC.latch=false;if(r)try{r.abort()}catch(e){}}
 function micDone(){const t=VC.base||VC.live,err=VC.err;micCancel();if(!dockOn())return;VC.id=VC.from;markCur();
-  if(err&&!t){if(err==='not-allowed'||err==='service-not-allowed'){VC.ready=false;say('ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในการตั้งค่าเบราว์เซอร์ (iPhone ต้องเปิด “การป้อนตามคำบอก” ด้วย)','bad')}
-    else say(err==='network'?'แปลงเสียงไม่ได้เพราะอินเทอร์เน็ตมีปัญหา':err==='audio-capture'?'ไม่พบไมค์ หรือแอปอื่นใช้ไมค์อยู่':'เปิดไมค์ไม่สำเร็จ ลองแตะปุ่มหนึ่งครั้งแทนการกดค้าง','bad');drawDock();return}
+  if(err&&!t){micFail(err);return}
+  if(!t&&VC.tries){micFail('busy');return}
   if(!t){say('ไม่ได้ยินเสียง รอให้ปุ่มเปลี่ยนเป็นสีแดงก่อนแล้วค่อยพูด','bad');drawDock();return}
   const acts=parseVoice(t);runVoice(acts,VC.alts);if(!VC.msg||VC.cls!=='ok'&&VC.cls!=='ask'&&VC.cls!=='bad')say(VC.msg||'ได้ยิน “'+h(t)+'”');drawDock()}
-async function micAllow(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());VC.ready=true;say('ไมค์พร้อมแล้ว กดปุ่มค้างไว้แล้วพูดได้เลย','ok')}catch(e){say('ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในการตั้งค่าเบราว์เซอร์','bad')}drawDock()}
+/* แยก "เว็บยังไม่ได้สิทธิ์ไมค์" ออกจาก "ได้สิทธิ์แล้วแต่บริการฟังเสียงของเครื่องไม่รับ" จะได้ไม่วนขออนุญาตซ้ำ */
+const uaName=()=>{const m=navigator.userAgent.match(/(HuaweiBrowser|SamsungBrowser|MiuiBrowser|HeyTapBrowser|VivoBrowser|EdgA|OPR|Firefox|CriOS|Line)\/([\d]+)/)||navigator.userAgent.match(/(Chrome|Version)\/(\d+)/);return m?m[1]+' '+m[2]:''};
+async function micFail(err){let st='';if(/not-allowed/.test(err)){try{st=(await navigator.permissions.query({name:'microphone'})).state}catch(e){}}
+  const code=' <span class="mute sm">(รหัส '+h(err)+' · '+h(uaName())+')</span>';
+  if(st==='denied'||st==='prompt'){VC.ready=false;say((st==='denied'?'เว็บนี้ถูกปิดสิทธิ์ไมค์อยู่ เปิดได้ที่ไอคอนหน้าที่อยู่เว็บ > สิทธิ์ > ไมโครโฟน':'แตะปุ่มด้านล่างเพื่ออนุญาตไมค์')+code,'bad')}
+  else say((/not-allowed|busy|audio-capture/.test(err)?'บริการฟังเสียงของมือถือยังไม่พร้อม รอ 5 วินาทีแล้วกดค้างใหม่ ถ้ายังขึ้นซ้ำ ให้เปิดสิทธิ์ไมโครโฟนให้แอป Google ในการตั้งค่ามือถือ':err==='network'?'แปลงเสียงไม่ได้เพราะอินเทอร์เน็ตมีปัญหา ลองกดค้างใหม่':'เปิดไมค์ไม่สำเร็จ ลองแตะปุ่มหนึ่งครั้งแทนการกดค้าง')+code,'bad');
+  drawDock()}
+async function micAllow(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());recEnd=Date.now()+300;VC.ready=true;say('ไมค์พร้อมแล้ว กดปุ่มค้างไว้แล้วพูดได้เลย','ok')}catch(e){say('ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในการตั้งค่าเบราว์เซอร์','bad')}drawDock()}
 let downAt=0,downId=null;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#mic');if(!b||e.button)return;if(document.activeElement&&document.activeElement.id==='dq')document.activeElement.blur();
   if(!VC.ready||VC.latch)return;downId=e.pointerId;downAt=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}micStart()});
-const micUp=e=>{if(downId==null||e.pointerId!==downId)return;downId=null;if(!VC.hold){if(e.type==='pointerup'&&VC.err&&VC.err!=='not-allowed'&&!VC.rec&&Date.now()-downAt<350)micStart(true);return}
-  if(e.type==='pointerup'&&Date.now()-downAt<350){VC.hold=false;VC.latch=true;if(!VC.rec)micStart(true);drawDock()}else micStop()};   /* แตะสั้น = เปิดฟังค้างไว้ */
+const micUp=e=>{if(downId==null||e.pointerId!==downId)return;downId=null;if(!VC.hold){if(e.type==='pointerup'&&VC.err&&!VC.rec&&Date.now()-downAt<350)micStart(true);return}
+  if(e.type==='pointerup'&&Date.now()-downAt<350){VC.hold=false;VC.latch=true;drawDock()}else micStop()};   /* แตะสั้น = เปิดฟังค้างไว้ */
 document.addEventListener('pointerup',micUp);document.addEventListener('pointercancel',micUp);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#mic'))e.preventDefault()});
 let latchClick=false;document.addEventListener('pointerdown',e=>{if(e.target.closest('#mic'))latchClick=VC.latch},true);
 document.addEventListener('click',e=>{if(!e.target.closest('#mic'))return;if(!VC.ready){micAllow();return}if(e.detail===0){VC.latch?micStop():micStart(true);return}if(latchClick){latchClick=false;if(VC.latch)micStop()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&VC.rec){micCancel();drawDock()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(VC.hold||VC.latch||VC.rec)){micCancel();drawDock()}});
 SAY.mode=touch()&&(kbPref()?kbPref()!=='num':!micOk());
 
 /* ================= ปุ่มและช่องกรอก ================= */
