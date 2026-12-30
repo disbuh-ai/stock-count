@@ -242,7 +242,7 @@ async function loadNames(){if(namesBusy)return;namesBusy=true;try{NAMES=await rp
 const PAGES={
 conn:()=>'<form class="login" data-s="conn"><h1>เชื่อมต่อระบบ</h1><p>วางลิงก์ Web app ที่ลงท้ายด้วย /exec จาก Apps Script ทำครั้งเดียวต่อเครื่อง</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+'<label class="f"><span>ลิงก์ /exec</span><input type="text" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="https://script.google.com/macros/s/…/exec"></label><button class="btn p" style="width:100%">เชื่อมต่อ</button></form>',
 login:()=>'<form class="login" data-s="login"><h1>ระบบนับคลังสินค้า</h1><p class="mute">กลุ่มงานเภสัชกรรม</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+
-  '<div id="who">'+whoHtml()+'</div><label class="f"><span>รหัสผ่าน</span><input type="password" name="pw" autocomplete="current-password" required></label><button class="btn p" style="width:100%">เข้าสู่ระบบ</button><p class="mute sm">ไม่พบชื่อหรือลืมรหัสผ่าน ให้แจ้งผู้ดูแลระบบ</p>'+(GAS?'':'<p><button type="button" class="btn s" data-a="conn">เปลี่ยนลิงก์หลังบ้าน</button></p>')+'</form>',
+  '<div id="who">'+whoHtml()+'</div><label class="f"><span>รหัสผ่าน</span><input type="password" name="pw" autocomplete="current-password" required></label><button class="btn p" style="width:100%">เข้าสู่ระบบ</button><p class="mute sm">ไม่พบชื่อหรือลืมรหัสผ่าน ให้แจ้งผู้ดูแลระบบ · รุ่น 30/12 ฉบับ 3</p>'+(GAS?'':'<p><button type="button" class="btn s" data-a="conn">เปลี่ยนลิงก์หลังบ้าน</button></p>')+'</form>',
 pw:()=>'<form class="login" data-s="pw"><h1>ตั้งรหัสผ่านใหม่</h1><p>'+h(S.me.name)+'</p>'+(V.err?'<div class="note r" role="alert">'+h(V.err)+'</div>':'')+
   '<label class="f"><span>รหัสผ่านปัจจุบัน</span><input type="password" name="old" autocomplete="current-password" required></label><label class="f"><span>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</span><input type="password" name="a" minlength="8" autocomplete="new-password" required></label><label class="f"><span>รหัสผ่านใหม่อีกครั้ง</span><input type="password" name="b" minlength="8" autocomplete="new-password" required></label><p class="mute sm">อย่าใช้รหัสเดียวกับ HOSxP หรืออีเมล</p><div class="row"><button class="btn p">บันทึกรหัสผ่าน</button>'+(S.me.mustChange?'':'<button type="button" class="btn" data-a="go" data-v="home">ยกเลิก</button>')+'</div></form>',
 home:()=>{
@@ -445,6 +445,8 @@ function thaiNum(s){
   s=s.replace(/(\d),(?=\d{3})/g,'$1');
   const rest=s.replace(TOK,'').replace(/[\s.,!?]|เม็ด|แคปซูล|ซอง|หลอด|กล่อง|แผง|ขวด|ชิ้น|อัน|ถุง|ครับ|ค่ะ|คะ|นะ/g,'');if(rest)return null;
   const t=s.match(TOK);if(!t)return null;
+  /* “พันห้า” อาจเป็น 1,005 หรือ 1,500 จึงไม่เดา */
+  if(t.length>1&&/^(ร้อย|พัน|หมื่น|แสน)$/.test(t[t.length-2])&&t[t.length-1]in TW&&t[t.length-1]!=='เอ็ด')return null;
   if(t.every(x=>x in TW||/^\d$/.test(x))&&t.length>1)return+t.map(x=>x in TW?TW[x]:x).join('');
   let sum=0,cur=null,mil=0,last=Infinity;
   for(let i=0;i<t.length;i++){const x=t[i];if(x==='เดียว'){if(i&&t[i-1]in TU)continue;return null}
@@ -590,10 +592,12 @@ function matchDrug(t,rows){
 /* ---------- แถบพูดด้านล่าง ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,inGas=!!(window.google&&google.script)&&!window.__demo;
 const VC={id:'',msg:'',cls:'',opts:[],wait:[],undo:null,rec:null,hold:false,latch:false,live:'',ready:false,starting:false,base:'',from:'',alts:[]};
+/* Android: ฟังรอบเดียวต่อการกดหนึ่งครั้ง และให้เบราว์เซอร์ถามสิทธิ์ไมค์เอง (แบบเดียวกับหน้า mic-test ที่ใช้ได้บน Huawei) */
+const DROID=/Android/i.test(navigator.userAgent);VC.ready=DROID;
 const micOk=()=>!!SR&&!inGas&&window.isSecureContext;
 const curRow=()=>R&&R.rows.find(r=>r.itemId===VC.id);
 const say=(t,c)=>{VC.msg=t;VC.cls=c||''};
-if(SR&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(p=>{const f=()=>{VC.ready=p.state==='granted'};f();p.onchange=f}).catch(()=>{});
+if(SR&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(p=>{const f=()=>{VC.ready=DROID?p.state!=='denied':p.state==='granted'};f();p.onchange=f}).catch(()=>{});
 function dockOn(){return V.page==='round'&&R&&isOpen()}
 function drawDock(){
   const d=$('#dock'),on=dockOn();document.body.classList.toggle('hasdock',on);
@@ -629,7 +633,7 @@ function runVoice(acts,alts){VC.opts=[];VC.wait=[];VC.undo=null;say('');
     if(a.t==='num'){const r=R.rows.find(x=>x.seq===a.v&&x.status!=='ซ่อน');VC.wait=rest;
       if(curRow())VC.opts.push({label:'จำนวน '+fmt(a.v),act:{t:'qty',v:a.v}});if(r)VC.opts.push({label:'ไปลำดับที่ '+a.v,act:{t:'seq',v:a.v}});
       say('ได้ยินแค่ตัวเลข '+fmt(a.v)+(VC.opts.length?' หมายถึงอะไร':' ให้พูดชื่อยาก่อน'),'ask');break}
-    if(a.t==='bad'){say(a.v==='จำนวน'?'ไม่ได้ยินตัวเลขหลังคำว่า “จำนวน” ลองใหม่อีกครั้ง':'ฟังจำนวนไม่ชัด: “'+h(a.v)+'” ยังไม่ได้กรอก','bad');break}
+    if(a.t==='bad'){say(a.v==='จำนวน'?'ไม่ได้ยินตัวเลขหลังคำว่า “จำนวน” ลองใหม่อีกครั้ง':'ฟังจำนวนไม่ชัด: “'+h(a.v)+'” ยังไม่ได้กรอก'+(/(ร้อย|พัน|หมื่น|แสน)/.test(a.v)?' ลองพูดเต็ม เช่น “หนึ่งพันห้าร้อย”':''),'bad');break}
     if(a.t==='undo'){if(VC.last)undoVoice();else say('ไม่มีอะไรให้เลิกทำ','bad');break}
     if(a.t==='next'||a.t==='prev'){if(!moveCur(a.t==='next'?1:-1))break;continue}
     if(!curRow()){say('ยังไม่ได้เลือกยา พูดชื่อยาก่อน','bad');break}
@@ -646,14 +650,14 @@ function joinResults(res){let a='';for(let i=0;i<res.length;i++){const t=res[i][
 const join2=(a,b)=>(a+' '+b).trim();
 /* Android ปฏิเสธเป็น not-allowed ได้ทั้งที่อนุญาตไมค์แล้ว เมื่อเปิดฟังถี่เกินไป (ERROR_TOO_MANY_REQUESTS)
    จึงเว้นช่วงระหว่างรอบ รอรอบเก่าจบจริงก่อน และลองใหม่เองแบบทิ้งช่วง */
-let recAlive=null,recEnd=0;const REC_GAP=400,RETRY=[700,1500,2500];
+let recAlive=null,recEnd=0;const REC_GAP=400,RETRY=DROID?[1500]:[700,1500,2500];
 function micStart(latch){
   clearTimeout(VC.timer);const old=VC.rec||recAlive;VC.rec=null;if(old)try{old.abort()}catch(e){}
   VC.from=VC.id;VC.base='';VC.live='';VC.alts=[];VC.err='';VC.tries=0;VC.again=0;VC.hold=!latch;VC.latch=!!latch;VC.opts=[];VC.wait=[];VC.starting=true;recSoon(0);drawDock()}
 function recSoon(ms){VC.starting=true;clearTimeout(VC.timer);const t0=Date.now();
   const go=()=>{if(!VC.hold&&!VC.latch)return;const left=Math.max(ms-(Date.now()-t0),recEnd+REC_GAP-Date.now());
     if(left>0||recAlive&&Date.now()-t0<1500){VC.timer=setTimeout(go,Math.max(left,60));return}recOnce()};go()}
-function recOnce(){const rec=VC.rec=recAlive=new SR;let txt='',err='';VC.starting=true;rec.lang='th-TH';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+function recOnce(){const rec=VC.rec=recAlive=new SR;let txt='',err='';VC.starting=true;rec.lang='th-TH';rec.continuous=!DROID;rec.interimResults=true;rec.maxAlternatives=5;
   const mine=()=>VC.rec===rec;
   rec.onaudiostart=rec.onstart=()=>{if(!mine())return;if(VC.starting&&navigator.vibrate)navigator.vibrate(25);VC.starting=false;VC.t0=Date.now();drawDock()};
   rec.onresult=e=>{if(!mine())return;txt=joinResults(e.results);VC.live=join2(VC.base,txt);VC.alts=e.results.length===1&&!VC.base?[...e.results[0]].slice(1).map(x=>x.transcript):[];
@@ -663,12 +667,12 @@ function recOnce(){const rec=VC.rec=recAlive=new SR;let txt='',err='';VC.startin
     const soft=!err||err==='no-speech'||err==='aborted'||err==='no-match',on=VC.hold||VC.latch;
     if(on&&!soft&&err!=='language-not-supported'&&VC.tries<RETRY.length){recSoon(RETRY[VC.tries++]);drawDock();return}
     if(!soft)VC.err=err;
-    if(VC.hold&&soft&&VC.again++<6){recSoon(0);drawDock();return}             /* ยังกดค้างอยู่แต่เครื่องหยุดฟังเอง */
+    if(!DROID&&VC.hold&&soft&&VC.again++<6){recSoon(0);drawDock();return}             /* ยังกดค้างอยู่แต่เครื่องหยุดฟังเอง */
     micDone()};
   try{rec.start()}catch(e){recAlive=null;VC.err='start';micDone()}}
 function micStop(){VC.hold=VC.latch=false;clearTimeout(VC.timer);const rec=VC.rec;if(!rec){micDone();return}$('#mic').classList.remove('on');$('#mic span').textContent='กำลังประมวลผล…';
   /* เผื่อเสียงท้ายคำ และเผื่อบางเครื่องไม่แจ้งว่าจบ */
-  setTimeout(()=>{if(VC.rec===rec)try{rec.stop()}catch(e){}},250);setTimeout(()=>{if(VC.rec===rec){VC.base=VC.live;micDone()}},3000)}
+  setTimeout(()=>{if(VC.rec===rec)try{rec.stop()}catch(e){}},250);setTimeout(()=>{if(VC.rec===rec){VC.base=VC.live;micDone()}},4000)}
 function micCancel(){clearTimeout(VC.timer);const r=VC.rec;VC.rec=null;VC.hold=VC.latch=false;if(r)try{r.abort()}catch(e){}}
 function micDone(){const t=VC.base||VC.live,err=VC.err;micCancel();if(!dockOn())return;VC.id=VC.from;markCur();
   if(err&&!t){micFail(err);return}
